@@ -52,3 +52,15 @@ exclude_tests:
   - InterruptsSm_wfi_M-
   - InterruptsSm_wfi_S-
   - Sscofpmf_Sm_interrupt-
+  - Sscofpmf_Sm_overflow-
+# LCOFIP is cleared by any csrs/csrc/csrw on mip or sip (K1 deviation, board probe 2026-11-25); these tests raise
+# LCOFI next to other interrupts and check sip/scause in the trap handler, so no single case can be dropped.
+  - InterruptsS_priority_sie_S-
+  - InterruptsS_priority_sie_U-
+  - InterruptsS_priority_sip_S-
+  - InterruptsS_priority_sip_U-
+  - Sscofpmf_S_interrupt-
+# ACT test issue: the test fetches through a Svpbmt NC alias of memory loaded through the cache, with no
+# cbo.flush; the K1 fetches stale DRAM (legal loss of coherence; board probe 2026-11-30). No case labels.
+  - Svpbmt_sv39_Svpbmt_Smode-
+  - Svpbmt_sv39_Svpbmt_Umode-

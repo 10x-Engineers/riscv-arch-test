@@ -59,6 +59,12 @@ implemented_extensions:
   - { name: Zicboz, version: "= 1.0.0" }
   - { name: Zic64b, version: "= 1.0.0" } # DTS riscv,isa-extensions; cache block 64 B (extractor CACHE_BLOCK_SIZE)
   - { name: Zicclsm, version: "= 1.0.0" } # misaligned loads/stores supported (MISALIGNED_LDST; extractor)
+  # RVA22S64 mandatory (the K1 is an RVA22 core); each checked by its ACT suite on the board
+  - { name: Za64rs,   version: "= 1.0.0" }
+  - { name: Za128rs,  version: "= 1.0.0" }   # implied by Za64rs (UDB requires it)
+  - { name: Ziccif,   version: "= 1.0.0" }
+  - { name: Ziccrse,  version: "= 1.0.0" }
+  - { name: Ziccamoa, version: "= 1.0.0" }
 
   # --- CSR / counter extensions (Zicsr/Zifencei/Zihintpause DTS confirmed;
   #     Zicntr/Zihpm confirmed via OpenSBI hardware CSR probe, not DTS) ---
@@ -78,6 +84,9 @@ implemented_extensions:
   - { name: Sscounterenw, version: "= 1.0.0" }
   - { name: Sstvecd,      version: "= 1.0.0" }
   - { name: Ssu64xl,      version: "= 1.0.0" }
+  # RVA22S64 mandatory; checked by its ACT suite on the board
+  - { name: Ssccptr,      version: "= 1.0.0" }
+  - { name: Sstvala,      version: "= 1.0.0" }
 
   # --- Virtual memory (DTS confirmed / behavioral inference) ---
   - { name: Sv39,    version: "= 1.0.0" }   # behavioral inference (Linux boot)
@@ -145,8 +154,9 @@ params:
   REPORT_VA_IN_MTVAL_ON_LOAD_PAGE_FAULT: true
   REPORT_VA_IN_MTVAL_ON_STORE_AMO_PAGE_FAULT: true
   REPORT_VA_IN_MTVAL_ON_INSTRUCTION_PAGE_FAULT: true
-  # K1 writes xtval = 0 on ebreak (BPI-F3 board run 2026-10-05).
-  REPORT_VA_IN_STVAL_ON_BREAKPOINT: false
+  # K1 writes xtval = 0 on ebreak (BPI-F3 board run 2026-10-05). bpif3/loop only: set true so the Sstvala
+  # suite (RVA22S64) runs and the board shows whether it holds; boards/main keeps false.
+  REPORT_VA_IN_STVAL_ON_BREAKPOINT: true
   REPORT_VA_IN_STVAL_ON_LOAD_MISALIGNED: true
   REPORT_VA_IN_STVAL_ON_STORE_AMO_MISALIGNED: true
   REPORT_VA_IN_STVAL_ON_INSTRUCTION_MISALIGNED: true
@@ -227,8 +237,9 @@ params:
   TRAP_ON_RESERVED_INSTRUCTION: true
   TRAP_ON_UNIMPLEMENTED_CSR: true
   TRAP_ON_ILLEGAL_WLRL: false
-  # K1 writes xtval = 0 on ebreak (BPI-F3 board run 2026-10-05).
-  REPORT_VA_IN_MTVAL_ON_BREAKPOINT: false
+  # K1 writes xtval = 0 on ebreak (BPI-F3 board run 2026-10-05). bpif3/loop only: set true so the Sstvala
+  # suite (RVA22S64) runs and the board shows whether it holds; boards/main keeps false.
+  REPORT_VA_IN_MTVAL_ON_BREAKPOINT: true
   REPORT_VA_IN_MTVAL_ON_LOAD_MISALIGNED: true
   REPORT_VA_IN_MTVAL_ON_STORE_AMO_MISALIGNED: true
   REPORT_VA_IN_MTVAL_ON_INSTRUCTION_MISALIGNED: true

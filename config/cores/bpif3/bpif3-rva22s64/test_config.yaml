@@ -11,25 +11,15 @@ final_elf_discard_locals: true
 final_elf_signature_dump_bytes: 64
 # boards/main is the baseline: every selected test runs. Debug-loop branches add include_tests, exclude_tests
 # and exclude_cases_file.
-# bpif3/loop: confirming rerun of the 7 suites that failed in weekly #14 / rerun #20, with the cases that stop at
-# a confirmed K1 deviation or an ACT test issue removed (exclude_cases.tsv) and the PMU event set to 0x2c.
+# bpif3/loop: the 7 suites that failed in the full run pass with exclude_cases.tsv (rerun at 40ab66228). Now: the
+# RVA22S64 suites the config did not declare before.
 include_tests:
-  - InterruptsS
-  - InterruptsSm
-  - Sscofpmf
-  - Svade
-  - Sv
-  - Svpbmt
-  - Sm_mcause-00
-  - Sm_mcsr_cntr-00
-  - Sm_mcsr_walk-02
-  - Sm_mcsr_walk-10
-  - Sm_scsr_from_m-00
-  - Sm_shadow-00
-  - S-00
-  - S_scsr-01
-  - ExceptionsVx-41
-  - ExceptionsVx-42
+  - Za64rs
+  - Ziccif
+  - Ziccrse
+  - Ziccamoa
+  - Ssccptr
+  - Sstvala
 exclude_cases_file: exclude_cases.tsv
 # Platform interrupt 31 is pending from reset and mie[31] is writable, so every check of mip/mie or of the
 # interrupt taken sees it (ACT test limit: the checks assume only standard interrupt bits; issue to be filed).

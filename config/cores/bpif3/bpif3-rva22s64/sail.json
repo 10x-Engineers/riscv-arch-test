@@ -221,13 +221,13 @@
     ]
   },
   "platform": {
-    // Sscofpmf: the board's selector 0x06 (RVMODEL_MHPMEVENT_VAL) counts fences in Sail.
+    // Sscofpmf: the board's selector 0x2c (RVMODEL_MHPMEVENT_VAL) counts fences, in Sail and on the K1.
     "event_selectors": [
       {
         "event": "EV_FENCE",
         "selector": {
           "len": 64,
-          "value": "0x06"
+          "value": "0x2c"
         }
       }
     ],

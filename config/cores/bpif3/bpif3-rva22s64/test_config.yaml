@@ -11,8 +11,8 @@ final_elf_discard_locals: true
 final_elf_signature_dump_bytes: 64
 # boards/main is the baseline: every selected test runs. Debug-loop branches add include_tests, exclude_tests
 # and exclude_cases_file.
-# bpif3/loop: rerun after the weekly #14 fixes (Svade, print from M-mode, UART MCR.OUT2). The suites the
-# fixes touch run in full; the other weekly #14 failures run by name.
+# bpif3/loop: confirming rerun of the 7 suites that failed in weekly #14 / rerun #20, with the cases that stop at
+# a confirmed K1 deviation or an ACT test issue removed (exclude_cases.tsv) and the PMU event set to 0x2c.
 include_tests:
   - InterruptsS
   - InterruptsSm
@@ -30,3 +30,25 @@ include_tests:
   - S_scsr-01
   - ExceptionsVx-41
   - ExceptionsVx-42
+exclude_cases_file: exclude_cases.tsv
+# Platform interrupt 31 is pending from reset and mie[31] is writable, so every check of mip/mie or of the
+# interrupt taken sees it (ACT test limit: the checks assume only standard interrupt bits; issue to be filed).
+exclude_tests:
+  - InterruptsSm_enable_M-
+  - InterruptsSm_enable_S-
+  - InterruptsSm_enable_U-
+  - InterruptsSm_priority_mideleg_M-
+  - InterruptsSm_priority_mideleg_S-
+  - InterruptsSm_priority_mideleg_U-
+  - InterruptsSm_priority_mie_M-
+  - InterruptsSm_priority_mie_S-
+  - InterruptsSm_priority_mie_U-
+  - InterruptsSm_priority_mip_M-
+  - InterruptsSm_priority_mip_S-
+  - InterruptsSm_priority_mip_U-
+  - InterruptsSm_trigger_M-
+  - InterruptsSm_trigger_S-
+  - InterruptsSm_trigger_U-
+  - InterruptsSm_wfi_M-
+  - InterruptsSm_wfi_S-
+  - Sscofpmf_Sm_interrupt-

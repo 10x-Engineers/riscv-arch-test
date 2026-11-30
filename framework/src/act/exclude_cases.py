@@ -94,9 +94,15 @@ def drop_cases(source: str, patterns: tuple[re.Pattern[str], ...], test_name: st
         span = list(range(start, end + 1))
         others = {m.removesuffix("_str") for i in range(start + 1, end + 1) for m in _REF.findall(lines[i])} - {label}
         if end == start or others or any(_MODE_SWITCH.search(lines[i]) for i in range(start + 1, end)):
-            # Grouped cases: the instruction runs to the first blank line, the checks come later
+            # Grouped cases: the instruction runs to the first blank line, the checks come later. A mode switch
+            # after the last instruction of a group belongs to the group, not to the case: keep it.
             end = start
-            while end + 1 < stop and lines[end + 1].strip() and not _DIRECTIVE.match(lines[end + 1]):
+            while (
+                end + 1 < stop
+                and lines[end + 1].strip()
+                and not _DIRECTIVE.match(lines[end + 1])
+                and not _MODE_SWITCH.search(lines[end + 1])
+            ):
                 end += 1
             span = list(range(start, end + 1))
             for i in range(end + 1, len(lines)):

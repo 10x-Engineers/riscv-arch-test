@@ -10,6 +10,7 @@
 """InterruptsS privileged extension test generator for interrupts not relying on M-mode."""
 
 from testgen.asm.helpers import comment_banner
+from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.InterruptsCommon import (
@@ -89,7 +90,7 @@ def _generate_cp_trigger_s(test_data: TestData, test_chunks: list[TestChunk], su
                 tc.code += [
                     f"#ifdef {guard}",
                     f"#ifdef UDB_STVEC_MODES_{mode}",
-                    f"LI(x{tmp_reg}, -1)",
+                    f"LI(x{tmp_reg}, {STANDARD_INTERRUPT_BITS:#x})",
                     *write_ie(suite, tmp_reg, "1s"),
                     f"LI(x{tmp_reg}, 1)",
                     f"{modecmd} stvec, x{tmp_reg} # stvec.mode = {mode}",

@@ -11,6 +11,7 @@
 
 from testgen.asm.csr import write_stce
 from testgen.asm.helpers import comment_banner, write_sigupd
+from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.extensions.InterruptsCommon import (
@@ -81,13 +82,14 @@ def _generate_cp_trigger_sm(
     for int_type in [*machine_ints, *supervisor_ints, *reg_ints, *sstc_ints, *vs_ints]:
         macro = int_macro[int_type]
         guard = guard_symbol(int_type)
-        for mideleg in [0, -1]:
+        # ones: every standard interrupt bit
+        for mideleg in [0, STANDARD_INTERRUPT_BITS]:
             delegstr = "zeros" if mideleg == 0 else "ones"
-            cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type, mideleg == -1)
+            cp = label_coverpoint(suite, int_coverpoint.get(int_type, "cp_trigger"), priv, int_type, mideleg != 0)
             # mideleg only exists with S-mode. Without it the mideleg = zeros cases still run and just
             # skip the write, while the mideleg = ones cases are meaningless and are left out entirely.
-            case_open = ["#ifdef S_SUPPORTED // only test delegation if S_SUPPORTED"] if mideleg == -1 else []
-            case_close = ["#endif // S_SUPPORTED"] if mideleg == -1 else []
+            case_open = ["#ifdef S_SUPPORTED // only test delegation if S_SUPPORTED"] if mideleg != 0 else []
+            case_close = ["#endif // S_SUPPORTED"] if mideleg != 0 else []
             write_open = ["#ifdef S_SUPPORTED // only write mideleg if S_SUPPORTED"] if mideleg == 0 else []
             write_close = ["#endif // S_SUPPORTED"] if mideleg == 0 else []
             for mode in [0, 1]:
@@ -101,13 +103,13 @@ def _generate_cp_trigger_sm(
                             *case_open,
                             f"#ifdef UDB_MTVEC_MODES_{mode}",
                             *write_open,
-                            f"LI(x{tmp_reg}, {mideleg})",
+                            f"LI(x{tmp_reg}, {mideleg:#x})",
                             f"csrw mideleg, x{tmp_reg} # mideleg = {delegstr}",
                             *write_close,
                             f"LI(x{tmp_reg}, 1)",
                             f"{modecmd} mtvec, x{tmp_reg} # mtvec.mode = {mode}",
                             # The trap handler clears the taken interrupt's xIE bit, so re-enable before every case
-                            f"LI(x{tmp_reg}, -1)",
+                            f"LI(x{tmp_reg}, {STANDARD_INTERRUPT_BITS:#x})",
                             f"csrw mie, x{tmp_reg} # mie = 1s",
                             f"LI(x{tmp_reg}, 0x88) # MIE, MPIE",
                             f"{miecmd} mstatus, x{tmp_reg} # mstatus.MIE = {mie}",

@@ -35,6 +35,14 @@ TESTCASES_PER_PRIV_FILE = 512
 PRIV_TRAP_SIGUPD_COUNT = 1500
 
 # =============================================================================
+# Interrupts
+# =============================================================================
+
+# Bits 15:0 of the interrupt CSRs (mip, mie, mideleg, sip, sie, ...), which hold the standard interrupt causes.
+# Bits 16 and above are designated for platform use (norm:mip_mie_enc_txt), so tests write and check only these.
+STANDARD_INTERRUPT_BITS = 0xFFFF
+
+# =============================================================================
 # Extension Configuration
 # =============================================================================
 

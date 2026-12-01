@@ -12,6 +12,7 @@ from collections.abc import Callable
 from testgen.asm.csr import csr_access_test
 from testgen.asm.helpers import comment_banner, write_sigupd
 from testgen.asm.tsbi import tsbi_call_or_direct
+from testgen.constants import STANDARD_INTERRUPT_BITS
 from testgen.data.state import TestData
 from testgen.data.test_chunk import TestChunk
 from testgen.priv.registry import add_priv_test_generator
@@ -958,7 +959,7 @@ def _generate_lcofip_priority_sm_tests(test_data: TestData) -> list[str]:
                 "# mie = all 0s: LCOFIP and the competing interrupt stay pending, nothing fires",
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{r_temp})",
                 "",
-                f"LI(x{r_temp}, -1)",
+                f"LI(x{r_temp}, {STANDARD_INTERRUPT_BITS:#x})",
                 test_data.add_testcase(
                     binname,
                     coverpoint,
@@ -969,6 +970,8 @@ def _generate_lcofip_priority_sm_tests(test_data: TestData) -> list[str]:
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{r_temp})",
                 "",
                 f"csrr x{r_temp2}, mip   # sample point for lcofip priority outcome",
+                f"LI(x{r_temp}, {STANDARD_INTERRUPT_BITS:#x})",
+                f"and x{r_temp2}, x{r_temp2}, x{r_temp}   # standard interrupt bits",
                 write_sigupd(r_temp2, test_data),
                 "",
             ]
@@ -1075,7 +1078,7 @@ def _generate_lcofip_priority_s_tests(test_data: TestData) -> list[str]:
                 "# sie = all 0s: LCOFIP and the competing interrupt stay pending, nothing fires",
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{r_temp})",
                 "",
-                f"LI(x{r_temp}, -1)",
+                f"LI(x{r_temp}, {STANDARD_INTERRUPT_BITS:#x})",
                 test_data.add_testcase(binname, coverpoint, covergroup),
                 tsbi_call_or_direct(
                     f"csrs sie, x{r_temp}   # sie = all 1s: competing interrupt fires first, then LCOFI", "S"
@@ -1083,6 +1086,8 @@ def _generate_lcofip_priority_s_tests(test_data: TestData) -> list[str]:
                 "",
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{r_temp})",
                 f"csrr x{r_temp2}, sip   # sample point for lcofip priority outcome",
+                f"LI(x{r_temp}, {STANDARD_INTERRUPT_BITS:#x})",
+                f"and x{r_temp2}, x{r_temp2}, x{r_temp}   # standard interrupt bits",
                 write_sigupd(r_temp2, test_data),
                 "",
             ]

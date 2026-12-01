@@ -31,4 +31,3 @@ Sv_Zicbo_sv39_zicbom_exceptions_Umode-00	Sv_Zicbo_cg_cp_PTE_nonleaf_DAU_\w+	HW: 
 Sv_Zicbo_sv39_zicboz_exceptions_Umode-00	Sv_Zicbo_cg_cp_PTE_nonleaf_DAU_\w+	HW: non-leaf PTE with D, A or U set does not page-fault (board probe 2026-11-30); BPI-F3 umbrella issue (to file)
 Sv_sv39_canonical_Umode-00	Sv_vm_permissions_cg_cp_canonical_\w+	HW: stval on a non-canonical address keeps only VA[38:0] (board probe 2026-11-30); BPI-F3 umbrella issue (to file)
 Sm_mcsr_cntr-00	Sm_mcsr_cg_cp_minstret_wraparound_minstret_wrap	HW: minstret read after a CSR write to it counts the writing instruction (board probe 2026-11-30); BPI-F3 umbrella issue (to file)
-Sm_shadow-00	Sm_mcsr_cg_cp_shadow_mip_readback_partiallyzero	ACT test limit: mip reads include platform interrupt 31, pending from reset (issue to be filed); BPI-F3 umbrella issue (to file)

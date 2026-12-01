@@ -11,38 +11,17 @@ final_elf_discard_locals: true
 final_elf_signature_dump_bytes: 64
 # boards/main is the baseline: every selected test runs. Debug-loop branches add include_tests, exclude_tests
 # and exclude_cases_file.
-# bpif3/loop: the 7 suites that failed in the full run pass with exclude_cases.tsv (rerun at 40ab66228). Now: the
-# RVA22S64 suites the config did not declare before.
+# bpif3/loop: the 7 suites that failed in the full run pass with exclude_cases.tsv (rerun at 40ab66228); the
+# RVA22S64 suites the config did not declare ran at a1f32b60b. Now: the suites touched by the platform-interrupt
+# fix (cherry-picked: tests use only the standard mip/mie bits 15:0, so interrupt 31 no longer needs excluding).
 include_tests:
-  - Za64rs
-  - Ziccif
-  - Ziccrse
-  - Ziccamoa
-  - Ssccptr
-  - Sstvala
+  - InterruptsSm
+  - InterruptsS
+  - Sscofpmf
+  - Sm
+  - S
 exclude_cases_file: exclude_cases.tsv
-# Platform interrupt 31 is pending from reset and mie[31] is writable, so every check of mip/mie or of the
-# interrupt taken sees it (ACT test limit: the checks assume only standard interrupt bits; issue to be filed).
 exclude_tests:
-  - InterruptsSm_enable_M-
-  - InterruptsSm_enable_S-
-  - InterruptsSm_enable_U-
-  - InterruptsSm_priority_mideleg_M-
-  - InterruptsSm_priority_mideleg_S-
-  - InterruptsSm_priority_mideleg_U-
-  - InterruptsSm_priority_mie_M-
-  - InterruptsSm_priority_mie_S-
-  - InterruptsSm_priority_mie_U-
-  - InterruptsSm_priority_mip_M-
-  - InterruptsSm_priority_mip_S-
-  - InterruptsSm_priority_mip_U-
-  - InterruptsSm_trigger_M-
-  - InterruptsSm_trigger_S-
-  - InterruptsSm_trigger_U-
-  - InterruptsSm_wfi_M-
-  - InterruptsSm_wfi_S-
-  - Sscofpmf_Sm_interrupt-
-  - Sscofpmf_Sm_overflow-
 # LCOFIP is cleared by any csrs/csrc/csrw on mip or sip (K1 deviation, board probe 2026-11-25); these tests raise
 # LCOFI next to other interrupts and check sip/scause in the trap handler, so no single case can be dropped.
   - InterruptsS_priority_sie_S-

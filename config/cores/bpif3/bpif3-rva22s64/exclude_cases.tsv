@@ -18,7 +18,6 @@ Sm_mcsr_walk-10	Sm_mcsr_cg_cp_mcsrwalk_masked_menvcfg_(set_bit_5|clr_bit_4)_cbie
 S_scsr-01	S_scsr_cg_cp_scsrwalk_senvcfg_(set_bit_5|clr_bit_4)_cbie_legal	HW: senvcfg.CBIE keeps reserved 0b10 (board probe 2026-11-30); BPI-F3 umbrella issue (to file)
 Sm_mcsr_walk-02	Sm_mcsr_cg_cp_mcsrwalk_mip_clr_bit_(?!13$)\d+	HW: a csrc on mip clears LCOFIP (board probe 2026-11-25); BPI-F3 umbrella issue (to file)
 S_scsr-01	S_scsr_cg_cp_scsrwalk_sip_clr_bit_(?!13$)\d+	HW: a csrc on sip clears LCOFIP (board probe 2026-11-25); BPI-F3 umbrella issue (to file)
-Sm_shadow-00	Sm_mcsr_cg_cp_shadow_mip_readback_nonzero_masked	HW: a write to sip clears mip.LCOFIP (board probe 2026-11-25); BPI-F3 umbrella issue (to file)
 Sm_mcsr_cntr-00	Sm_mcsr_cg_cp_mtime_(write|write_h|wraparound_mtime_wrap)	Platform: stores to mtime are ignored, mtimecmp works (board probe 2026-11-30); BPI-F3 umbrella issue (to file)
 ExceptionsVx-41	ExceptionsVx_vmv[1248]r_v_cg_cp_vill	HW: vmv<nr>r.v does not trap with vtype.vill set (board probe 2026-11-30); BPI-F3 umbrella issue (to file)
 ExceptionsVx-42	ExceptionsVx_vmv[1248]r_v_cg_cp_vill	HW: vmv<nr>r.v does not trap with vtype.vill set (board probe 2026-11-30); BPI-F3 umbrella issue (to file)

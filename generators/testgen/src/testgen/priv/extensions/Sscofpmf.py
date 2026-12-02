@@ -410,6 +410,8 @@ def _generate_of_set_on_overflow_tests(test_data: TestData, priv_mode: str) -> l
                 "",
                 f"RVTEST_IDLE_FOR_INTERRUPT(x{r_temp})   # wait for RVMODEL_INTERRUPT_LATENCY",
                 *lcofip_read,
+                f"LI(x{r_temp}, {STANDARD_INTERRUPT_BITS:#x})",
+                f"and x{r_lcofip}, x{r_lcofip}, x{r_temp}",
                 write_sigupd(r_lcofip, test_data),
             ]
         )

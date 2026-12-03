@@ -238,11 +238,57 @@ rvmodel_last_plic_claim:                 \
 5:                                                                  \
   fence iorw, iorw
 
-#define RVMODEL_SET_MEXT_INT(_R1, _R2) \
+#define RVMODEL_SET_MEXT_INT_M(_R1, _R2) \
   K1_SET_UART_EXT_INT(_R1, _R2, K1_PLIC_EN_M_U0, K1_PLIC_THR_M)
 
-#define RVMODEL_CLR_MEXT_INT(_R1, _R2) \
+#define RVMODEL_CLR_MEXT_INT_M(_R1, _R2) \
   K1_CLR_UART_EXT_INT(_R1, _R2, K1_PLIC_EN_M_U0, K1_PLIC_CLAIM_M)
+
+// S- and U-mode tests call RVMODEL_SET/CLR_MEXT_INT from their own mode (rvtest_set/clr_mext_int_su).
+// Stores from U-mode to the PLIC and UART do not raise MEIP (bpif3/loop #26: the five InterruptsSm _U
+// tests never saw MEIP, the _S tests did), so these make the same accesses as the _M macros through
+// T-SBI loads and stores (a0 = op, a1 = address, a2 = store value), and use a0-a2 only.
+// The UART registers are 32-bit, so IER is read and written as a word here.
+#define K1_TSBI_SW_IMM(_ADDR, _VAL) \
+  LOAD_ADDR32(a1, _ADDR); li a2, _VAL; RVTEST_TSBI_SW
+
+#define K1_TSBI_RMW(_ADDR, _OP, _BITS) \
+  LOAD_ADDR32(a1, _ADDR); RVTEST_TSBI_LW; _OP a2, a0, _BITS; \
+  LOAD_ADDR32(a1, _ADDR); RVTEST_TSBI_SW
+
+#define RVMODEL_SET_MEXT_INT(_R1, _R2)                             \
+  K1_TSBI_SW_IMM(K1_PLIC_PRIO_U0, 1);                              \
+  K1_TSBI_RMW(K1_PLIC_EN_M_U0, ori, K1_PLIC_U0_BIT);               \
+  K1_TSBI_SW_IMM(K1_PLIC_THR_M, 0);                                \
+  K1_TSBI_RMW(K1_UART0_BASE + K1_UART_MCR_OFF, ori, K1_UART_MCR_OUT2); \
+  K1_TSBI_RMW(K1_UART0_BASE + K1_UART_IER_OFF, ori, K1_UART_IER_THRI); \
+  LI_FIXED_LEN(a2, RVMODEL_INTERRUPT_LATENCY);                     \
+1:                                                                 \
+  RVTEST_TSBI_CSR_READ(CSR_MIP);                                   \
+  srli a0, a0, 11; andi a0, a0, 1;                                 \
+  bnez a0, 2f;                                                     \
+  addi a2, a2, -1;                                                 \
+  bnez a2, 1b;                                                     \
+2:
+
+#define RVMODEL_CLR_MEXT_INT(_R1, _R2)                             \
+  K1_TSBI_RMW(K1_UART0_BASE + K1_UART_IER_OFF, andi, ~K1_UART_IER_THRI); \
+  K1_TSBI_RMW(K1_UART0_BASE + K1_UART_MCR_OFF, andi, ~K1_UART_MCR_OUT2); \
+  LOAD_ADDR32(a1, K1_PLIC_CLAIM_M); RVTEST_TSBI_LW;                \
+  beqz a0, 3f;                                                     \
+  la a1, rvmodel_last_plic_claim; sd a0, 0(a1); mv a2, a0;         \
+  LOAD_ADDR32(a1, K1_PLIC_CLAIM_M); RVTEST_TSBI_SW;                \
+3:                                                                 \
+  K1_TSBI_RMW(K1_PLIC_EN_M_U0, andi, ~K1_PLIC_U0_BIT);             \
+  K1_TSBI_SW_IMM(K1_PLIC_PRIO_U0, 0);                              \
+  LI_FIXED_LEN(a2, RVMODEL_INTERRUPT_LATENCY);                     \
+4:                                                                 \
+  RVTEST_TSBI_CSR_READ(CSR_MIP);                                   \
+  srli a0, a0, 11; andi a0, a0, 1;                                 \
+  beqz a0, 5f;                                                     \
+  addi a2, a2, -1;                                                 \
+  bnez a2, 4b;                                                     \
+5:
 
 #define RVMODEL_SET_MSW_INT(_R1, _R2)  \
     LOAD_ADDR32(_R2, K1_MSIP_ADDRESS) ;\

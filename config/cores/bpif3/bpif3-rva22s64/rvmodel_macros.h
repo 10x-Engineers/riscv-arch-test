@@ -322,4 +322,7 @@ rvmodel_last_plic_claim:                 \
 #define RVMODEL_MHPMEVENT_VAL 0x2c
 #define RVMODEL_MHPMEVENT_CODE(_R1, _R2)     fence
 
+// bpif3/nolcofi-check (throwaway): no LCOFI, so the interrupt tests run past the LCOFIP deviation
+#undef SSCOFPMF_SUPPORTED
+
 #endif // _RVMODEL_MACROS_H

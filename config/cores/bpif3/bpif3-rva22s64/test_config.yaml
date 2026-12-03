@@ -15,19 +15,22 @@ final_elf_signature_dump_bytes: 64
 # RVA22S64 suites the config did not declare ran at a1f32b60b. Now: the suites touched by the platform-interrupt
 # fix (cherry-picked: tests use only the standard mip/mie bits 15:0, so interrupt 31 no longer needs excluding).
 include_tests:
-  - InterruptsSm
-  - InterruptsS
-  - Sscofpmf
-  - Sm
-  - S
-exclude_cases_file: exclude_cases.tsv
-exclude_tests:
-# LCOFIP is cleared by any csrs/csrc/csrw on mip or sip (K1 deviation, board probe 2026-11-25); these tests raise
-# LCOFI next to other interrupts and check sip/scause in the trap handler, so no single case can be dropped.
+  - InterruptsSm_priority_mie_M-
+  - InterruptsSm_priority_mie_S-
+  - InterruptsSm_priority_mie_U-
+  - InterruptsSm_priority_mip_M-
+  - InterruptsSm_priority_mip_S-
+  - InterruptsSm_priority_mip_U-
+  - InterruptsSm_priority_mideleg_S-
+  - InterruptsSm_priority_mideleg_U-
   - InterruptsS_priority_sie_S-
   - InterruptsS_priority_sie_U-
   - InterruptsS_priority_sip_S-
   - InterruptsS_priority_sip_U-
+exclude_cases_file: exclude_cases.tsv
+exclude_tests:
+# LCOFIP is cleared by any csrs/csrc/csrw on mip or sip (K1 deviation, board probe 2026-11-25); these tests raise
+# LCOFI next to other interrupts and check sip/scause in the trap handler, so no single case can be dropped.
   - Sscofpmf_S_interrupt-
 # ACT test issue: the test fetches through a Svpbmt NC alias of memory loaded through the cache, with no
 # cbo.flush; the K1 fetches stale DRAM (legal loss of coherence; board probe 2026-11-30). No case labels.

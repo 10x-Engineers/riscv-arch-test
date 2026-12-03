@@ -1,8 +1,8 @@
-/* ACT 4.1 linker layout for the SiFive U74 on VisionFive 2: three test harts (U74 mhartid 1-3; hart 4 runs the runner monitor). */
+/* ACT 4.1 linker layout for the SiFive U74 on VisionFive 2: four test harts (U74 mhartid 1-4; the runner lends its monitor hart 4). */
 RAM_ORIGIN = 0x80000000;
 RAM_LENGTH = 0x80000000;
 TEST_BASE = RAM_ORIGIN;
-NUM_HARTS = 3;
+NUM_HARTS = 4;
 STACK_SIZE = 0x20000;
 
 OUTPUT_ARCH( "riscv" )

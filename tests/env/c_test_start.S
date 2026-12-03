@@ -8,38 +8,50 @@
 #define TRAP_SIGUPD_COUNT 0
 #endif
 
-#define BOOT_TO_MMODE // TODO: Remove when boot code changes are complete
-
 #include "riscv_arch_test.h"
+
+// a0 = hart index of this hart: mhartid - RVMODEL_HART_INDEX_BASE. A hart below the base
+// wraps to a large unsigned value and parks like a hart beyond the configured count.
+// Each hart computes it once, right after RVTEST_BEGIN, and keeps it in tp (C code does not use
+// tp): every mhartid read is a T-SBI ecall, and the test harts share one trap save area per
+// mode, so the hart index must not trap once the harts run concurrently.
+#if RVMODEL_HART_INDEX_BASE != 0
+#define C_HART_INDEX                 \
+  RVTEST_TSBI_CSR_READ(CSR_MHARTID); \
+  LI(t1, RVMODEL_HART_INDEX_BASE);   \
+  sub   a0, a0, t1
+#else
+#define C_HART_INDEX RVTEST_TSBI_CSR_READ(CSR_MHARTID)
+#endif
 
 // Set up test environment and declare main entry point
 RVTEST_BEGIN
 
-  // Park harts beyond the configured hart count.
-  csrr  t0, mhartid
+  // Park harts outside the configured hart range.
+  C_HART_INDEX
+  mv    tp, a0
   LA(t1, c_num_harts)
   LREG  t1, 0(t1)
-  bltu  t0, t1, 1f
+  bltu  a0, t1, 1f
 c_park_extra_hart:
-  wfi
   j     c_park_extra_hart
 1:
 
-  // Stacks grow down from __stack_top in __stack_size chunks.
+  // Stacks grow down from __stack_top in __stack_size chunks, one per hart index.
   LA(sp, __stack_top)
   LA(t1, c_stack_size)
   LREG  t1, 0(t1)
 1:
-  beqz  t0, 2f
+  beqz  a0, 2f
   sub   sp, sp, t1
-  addi  t0, t0, -1
+  addi  a0, a0, -1
   j     1b
 2:
   andi  sp, sp, -16
 
-  // Hart 0 initializes .bss before releasing the other harts.
-  csrr  t0, mhartid
-  bnez  t0, c_wait_release
+  // Hart index 0 initializes .bss before releasing the other harts.
+  mv    a0, tp
+  bnez  a0, c_wait_release
   LA(t1, __bss_start)
   LA(t2, __bss_end)
 1:
@@ -64,15 +76,62 @@ c_wait_release:
 c_released:
   call  main
 
-  // Only hart 0 reports the C test result.
-  csrr  t0, mhartid
-  beqz  t0, 1f
+  // Only hart index 0 reports the C test result.
+  mv    s1, a0
+  mv    a0, tp
+  beqz  a0, 1f
 c_park_done_hart:
-  wfi
   j     c_park_done_hart
 1:
+  mv    a0, s1
   call  c_test_exit
-  j     .
+c_test_exit_returned:
+  j     c_test_exit_returned
+
+// C interface to T-SBI: a0 = operation code, a1 and a2 = arguments; result in a0.
+// The RV64 ABI sign-extends the 32-bit operation code. T-SBI expects it zero-extended.
+.global tsbi_call
+tsbi_call:
+#if __riscv_xlen == 64
+  slli  a0, a0, 32
+  srli  a0, a0, 32
+#endif
+  ecall
+  ret
+
+// Hart index of the calling hart, for C: kept in tp since start-up (see C_HART_INDEX).
+.global rvtest_hart_index
+rvtest_hart_index:
+  mv    a0, tp
+  ret
+
+// T-SBI privilege-mode switches for C. Each returns to its caller in the new mode.
+.global tsbi_goto_mmode
+tsbi_goto_mmode:
+  RVTEST_TSBI_GOTO_MMODE
+  ret
+
+.global tsbi_goto_smode
+tsbi_goto_smode:
+  RVTEST_TSBI_GOTO_SMODE
+  ret
+
+.global tsbi_goto_umode
+tsbi_goto_umode:
+  RVTEST_TSBI_GOTO_UMODE
+  ret
+
+#ifdef H_SUPPORTED
+.global tsbi_goto_vsmode
+tsbi_goto_vsmode:
+  RVTEST_TSBI_GOTO_VSMODE
+  ret
+
+.global tsbi_goto_vumode
+tsbi_goto_vumode:
+  RVTEST_TSBI_GOTO_VUMODE
+  ret
+#endif
 
 // Route pass/fail through ACT cleanup so DUT trap state is unwound normally.
 .global c_halt_pass

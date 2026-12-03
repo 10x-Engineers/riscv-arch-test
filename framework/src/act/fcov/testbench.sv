@@ -13,6 +13,7 @@ module testbench;
 
   // Load configuration
   `include "rvtest_config.svh"
+  `include "derived_config.svh"
 
   // Set up variable lengths
   localparam XLEN = `UDB_MXLEN;
@@ -25,20 +26,21 @@ module testbench;
     localparam FLEN = 32;
   `endif
 
-  localparam VLEN = `UDB_VLEN;
+  localparam VLEN = (`UDB_VLEN > 0) ? `UDB_VLEN : 64;   // no V: size the unused vector trace fields
 
   localparam PA_BITS = (XLEN==32 ? 32'd34 : 32'd56);
   localparam PPN_BITS = (XLEN==32 ? 32'd22 : 32'd44);
 
   // Temporary signals for filling RVVI trace interface (file handling, string parsing, etc)
   string  traceFileList, traceFile;
-  integer traceFileListHandler, traceFileHandler, num;
+  integer traceFileListHandler, num;
+  integer traceFileHandler = 0; // 0 = no trace file open yet
   string  line;
   string  key, val;
   string  words[$];
   string  traceFiles[$];
   int     fileNum;
-  int     order;
+  logic [63:0] order;
   int     regNum;
   logic [(XLEN-1):0] xRegVal;
   logic [(FLEN-1):0] fRegVal;
@@ -88,7 +90,7 @@ module testbench;
       $display("Error: Could not open trace file list");
       $finish;
     end
-    while($fgets(line, traceFileListHandler)) begin
+    while ($fgets(line, traceFileListHandler) != 0) begin
       if (line != "" && line != "\n" && line[0] != "#") begin
         // Strip newline character from the end of the line
         if (line[line.len()-1] == "\n") begin
@@ -110,9 +112,9 @@ module testbench;
 
   // Sample an instruction from the trace file on each clock edge
   // Moves through full list of trace files
-  always_ff @(posedge clk) begin
+  always @(posedge clk) begin
     // Open trace file if needed
-    if(traceFileHandler === 'x) begin
+    if(traceFileHandler == 0) begin
       fileNum = 0;
       traceFile = traceFiles[fileNum];
       $display("Opening trace file: %s", traceFile);
@@ -256,14 +258,21 @@ module testbench;
   assign rvvi.csr_wb[0][0] = csr_wb;
   assign rvvi.csr[0][0] = csr;
 
-  // Takes a string and splits it into individual words that are returned in the provided string queue
+  // Takes a string and splits it into individual words that are returned in the provided string queue.
+  // One pass over the characters: scanning and copying the remainder of the line for every word is
+  // quadratic, and vector trace lines run to hundreds of kilobytes.
   function automatic void splitLine(string line, ref string words[$]);
-    string word;
-    while (line.len() > 0) begin
-      num = $sscanf(line, "%s", word);
-      words.push_back(word);
-      line = line.substr(word.len() + 1, line.len() - 1);
+    int start = -1;
+    for (int i = 0; i < line.len(); i++) begin
+      byte c = line[i];
+      if (c == " " || c == "\n" || c == "\t" || c == "\r") begin
+        if (start >= 0) begin
+          words.push_back(line.substr(start, i-1));
+          start = -1;
+        end
+      end else if (start < 0) start = i;
     end
+    if (start >= 0) words.push_back(line.substr(start, line.len()-1));
   endfunction
 
 endmodule

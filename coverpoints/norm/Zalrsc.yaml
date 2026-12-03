@@ -1,42 +1,57 @@
 # Mapping of normative rules to coverpoints for a test suite
 
 normative_rule_definitions:
-  - name: a_aq_rl_bits
+  - name: A_aq_rl_bits
     coverpoint: ["Zalrsc_lr_w_cg/cp_custom_aqrl"]
 
-  - name: a_domain_specific_ordering
-    coverpoint: ["OUT-OF-SCOPE for single hart without defined I/O domains"]
+  - name: A_domain_specific_ordering
+    coverpoint:
+      [
+        "Needs infrastructure: I/O regions and multiple harts to observe ordering.",
+      ]
 
-  - name: a_no_aq_rl
-    coverpoint: ["OUT-OF-SCOPE for single hart"]
+  - name: A_no_aq_rl
+    coverpoint:
+      ["No independent assertion: aq = rl = 0 adds no ordering constraint."]
 
-  - name: a_acquire_semantics
-    coverpoint: ["OUT-OF-SCOPE for single hart"]
+  - name: A_acquire_semantics
+    coverpoint: ["Needs infrastructure: multiple harts."]
 
-  - name: a_release_semantics
-    coverpoint: ["OUT-OF-SCOPE for single hart"]
+  - name: A_release_semantics
+    coverpoint: ["Needs infrastructure: multiple harts."]
 
-  - name: a_seq_cst_semantics
-    coverpoint: ["OUT-OF-SCOPE for single hart"]
+  - name: A_seq_cst_semantics
+    coverpoint: ["Needs infrastructure: multiple harts."]
 
-  - name: lr_w_op
-    coverpoint: ["Zalrsc_lr_w_cg/{cp_rs1_nx0, cp_rd}"]
+  # The A extension comprises the Zalrsc and Zaamo extensions, which are
+  # defined in the following sections.
+  - name: A_comprises
+    coverpoint:
+      [
+        "Configuration requirement: A requires Zaamo and Zalrsc; checked by UDB (https://github.com/riscv/riscv-unified-db/blob/main/spec/std/isa/ext/A.yaml[ext/A.yaml]).",
+      ]
 
-  - name: sc_w_success
+  - name: lr-w_op
+    coverpoint: ["Zalrsc_lr_w_cg/{cp_rs1_nx0, cp_rd, cp_custom_rd_edges}"]
+
+  - name: sc-w_success
     coverpoint: ["Zalrsc_sc_w_cg/cp_sc_pass_fail"]
 
-  - name: sc_w_failure
+  - name: sc-w_failure
     coverpoint: ["Zalrsc_sc_w_cg/cp_sc_pass_fail"]
 
   - name: sc_failed_side_effects
-    coverpoint: ["NONE: Behavior is UNSPECIFIED and OUT-OF-SCOPE"]
+    coverpoint: ["No independent assertion: the behavior is UNSPECIFIED."]
 
   - name: sc_reservation_invalidate
     coverpoint: ["Zalrsc_sc_w_cg/cp_custom_sc_after_sc"]
 
   - name: lr_sc_rv64
     coverpoint:
-      ["Zalrsc_lr_d_cg/{cp_rs1_nx0, cp_rd}, Zalrsc_sc_d_cg/cp_sc_pass_fail"]
+      [
+        "Zalrsc_lr_d_cg/{cp_rs1_nx0, cp_rd}, Zalrsc_sc_d_cg/cp_sc_pass_fail",
+        "Zalrsc_lr_w_cg/cp_custom_rd_edges; its max bin on RV64 checks that LR.W sign-extends",
+      ]
 
   - name: sc_failure_code
     coverpoint: ["Zalrsc_sc_w_cg/cp_sc_pass_fail"]
@@ -45,52 +60,111 @@ normative_rule_definitions:
     coverpoint: ["Zalrsc_sc_w_cg/cp_custom_sc_addresses"]
 
   - name: sc_pairs_latest_lr
-    coverpoint: ["Zalrsc_sc_w_cg/cp_custom_sc_lr"]
+    coverpoint:
+      [
+        "Zalrsc_sc_w_cg/cp_custom_sc_lr; the LR, LR (other address), SC testcase is directed and hits no bin of its own",
+      ]
 
   - name: sc_success_conditions
     coverpoint: ["Zalrsc_sc_w_cg/cp_custom_sc_after_sc; multihart not tested"]
 
   - name: sc_device_write_failure
-    coverpoint: ["OUT-OF-SCOPE: device writes not modeled"]
+    coverpoint:
+      ["Needs infrastructure: a non-coherent agent such as a DMA device."]
 
   - name: sc_addr_not_in_reservation_fail
-    coverpoint: ["Zalrsc_sc_w_cg/cp_sc_pass_fail"]
+    coverpoint: ["Zalrsc_sc_w_cg/cp_custom_sc_addresses"]
 
   - name: sc_other_hart_store_fail
-    coverpoint: ["OUT-OF-SCOPE for single hart"]
+    coverpoint: ["Needs infrastructure: multiple harts."]
 
   - name: sc_other_device_write_fail
-    coverpoint: ["OUT-OF-SCOPE: device writes not modeled"]
+    coverpoint:
+      ["Needs infrastructure: a non-coherent agent such as a DMA device."]
 
   - name: sc_intervening_sc_fail
     coverpoint: ["Zalrsc_sc_w_cg/cp_custom_sc_after_sc"]
 
   - name: lr_sc_atomicity_axiom
-    coverpoint: ["OUT-OF-SCOPE for single hart"]
+    coverpoint: ["Needs infrastructure: multiple harts."]
 
   - name: sc_not_observable_before_lr
-    coverpoint: ["OUT-OF-SCOPE for single hart"]
-
-  - name: lr_sc_aq_rl_software_rule
-    coverpoint: ["Nothing to test"]
+    coverpoint: ["Needs infrastructure: multiple harts."]
 
   - name: constrained_lrsc_loop_size
-    coverpoint: ["Untested"]
+    coverpoint:
+      [
+        "No independent assertion: part of the definition of a constrained LR/SC loop.",
+      ]
 
   - name: constrained_lrsc_instruction_set
-    coverpoint: ["Untested"]
+    coverpoint:
+      [
+        "No independent assertion: part of the definition of a constrained LR/SC loop.",
+      ]
 
   - name: constrained_lrsc_compressed_allowed
-    coverpoint: ["Untested"]
+    coverpoint:
+      [
+        "No independent assertion: permits compressed instructions in constrained LR/SC loops.",
+      ]
 
   - name: constrained_lrsc_retry_code
-    coverpoint: ["Untested"]
+    coverpoint:
+      [
+        "No independent assertion: part of the definition of a constrained LR/SC loop.",
+      ]
 
   - name: lrsc_eventuality_region
-    coverpoint: ["PMAs not tested"]
+    coverpoint:
+      [
+        "No independent assertion: part of the definition of a constrained LR/SC loop.",
+      ]
 
   - name: lrsc_same_address_and_size
     coverpoint: ["Zalrsc_sc_w_cg/cp_custom_sc_addresses"]
 
   - name: unconstrained_lrsc_no_progress
-    coverpoint: ["Behavior is unconstrained"]
+    coverpoint:
+      [
+        "No independent assertion: unconstrained LR/SC loops have no forward-progress guarantee.",
+      ]
+
+  # If a hart H enters a constrained LR/SC loop, the execution environment must
+  # guarantee that one of the following events eventually occurs
+  - name: constrained_lrsc_forward_progress_intro
+    # The sc tests retry each constrained loop up to 100 times and require the sc to succeed
+    coverpoint:
+      [
+        "{Zalrsc_sc_w_cg, Zalrsc_sc_d_cg}/cp_custom_sc_lr; SC success cases (except rd = x0) run in a bounded constrained LR/SC loop",
+        "other harts and devices OUT-OF-SCOPE for single hart",
+      ]
+
+  # H or some other hart executes a successful SC to the reservation set of the LR
+  # instruction in H's constrained LR/SC loops.
+  - name: constrained_lrsc_forward_progress_sc
+    coverpoint:
+      [
+        "{Zalrsc_sc_w_cg, Zalrsc_sc_d_cg}/cp_custom_sc_lr; SC success cases (except rd = x0) run in a bounded constrained LR/SC loop",
+        "other harts OUT-OF-SCOPE for single hart",
+      ]
+
+  # Some other hart executes an unconditional store or AMO instruction to the reservation set of the
+  # LR instruction in H's constrained LR/SC loop, or some other device in the
+  # system writes to that reservation set.
+  - name: constrained_lrsc_forward_progress_store_amo
+    coverpoint: ["Needs infrastructure: multiple harts."]
+
+  # H executes a branch or jump that exits the constrained LR/SC loop.
+  - name: constrained_lrsc_forward_progress_branch
+    coverpoint:
+      [
+        "No independent assertion: describes when the forward-progress guarantee ends.",
+      ]
+
+  # H traps.
+  - name: constrained_lrsc_forward_progress_trap
+    coverpoint:
+      [
+        "No independent assertion: describes when the forward-progress guarantee ends.",
+      ]

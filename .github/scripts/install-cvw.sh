@@ -8,21 +8,22 @@
 set -euo pipefail
 
 INSTALL_DIR="${1:?Usage: install-cvw.sh <install-dir>}"
-CVW_COMMIT="79562b5677599c9a731e21b3da2aba33baa27c27"
-VERILATOR_VERSION="v5.036"
+CVW_COMMIT="c78e9d24a5eb6e825d63a83e1f2e94560d632db1"
+VERILATOR_VERSION="v5.052"
 
 # Install Verilator from source
-git clone https://github.com/verilator/verilator.git
-cd verilator
-git checkout "$VERILATOR_VERSION"
-autoconf
-./configure --prefix="$INSTALL_DIR"
-make -j"$(nproc)"
-make install
-cd ..
+git clone --depth 1 --branch "$VERILATOR_VERSION" https://github.com/verilator/verilator.git "$INSTALL_DIR/verilator-src"
+(
+  cd "$INSTALL_DIR/verilator-src"
+  autoconf
+  ./configure --prefix="$INSTALL_DIR"
+  make -j"$(nproc)"
+  make install
+)
+rm -rf "$INSTALL_DIR/verilator-src"
 
 # Clone CVW repo
-git clone https://github.com/openhwgroup/cvw.git "$INSTALL_DIR/cvw"
+git clone https://github.com/openhwfoundation/cvw.git "$INSTALL_DIR/cvw"
 cd "$INSTALL_DIR/cvw"
 git checkout "$CVW_COMMIT"
 git submodule update --init addins/verilog-ethernet
@@ -35,7 +36,7 @@ git submodule update --init addins/verilog-ethernet
 export WALLY="$INSTALL_DIR/cvw"
 export PATH="$INSTALL_DIR/bin:$PATH" # Verilator was just `make install`ed here
 
-for WALLYCONF in rv32gc rv32imc rv64gc; do
+for WALLYCONF in rv32i rv64i rv32gc rv32imc rv64gc; do
   echo "Prebuilding Verilator model for $WALLYCONF ..."
   make -j"$(nproc)" -C "$WALLY/sim/verilator" \
     WALLYCONF="$WALLYCONF" \

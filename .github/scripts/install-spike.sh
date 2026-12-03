@@ -8,9 +8,9 @@
 set -euo pipefail
 
 INSTALL_DIR="${1:?Usage: install-spike.sh <install-dir>}"
-SPIKE_COMMIT="1e05ddac3a6c351bfc0aeed0cf3a68940e7200ab"
+SPIKE_COMMIT="7df94dc089650d157b48cfb2f6bf935166fc6124"
 
-git clone https://github.com/riscv/riscv-isa-sim.git
+git clone https://github.com/riscv/riscv-isa-sim.git --recurse-submodules
 cd riscv-isa-sim
 git checkout "$SPIKE_COMMIT"
 mkdir build && cd build

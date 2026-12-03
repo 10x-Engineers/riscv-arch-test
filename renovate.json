@@ -45,8 +45,7 @@
       "managerFilePatterns": ["/^\\.github/scripts/install-spike\\.sh$/"],
       "matchStrings": ["SPIKE_COMMIT=\"(?<currentDigest>[a-f0-9]+)\""],
       "depNameTemplate": "riscv/riscv-isa-sim",
-      "datasourceTemplate": "git-refs",
-      "packageNameTemplate": "https://github.com/riscv/riscv-isa-sim",
+      "datasourceTemplate": "github-digest",
       "currentValueTemplate": "master"
     },
     {
@@ -55,8 +54,7 @@
       "managerFilePatterns": ["/^\\.github/scripts/install-whisper\\.sh$/"],
       "matchStrings": ["WHISPER_COMMIT=\"(?<currentDigest>[a-f0-9]+)\""],
       "depNameTemplate": "tenstorrent/whisper",
-      "datasourceTemplate": "git-refs",
-      "packageNameTemplate": "https://github.com/tenstorrent/whisper",
+      "datasourceTemplate": "github-digest",
       "currentValueTemplate": "master"
     },
     {
@@ -64,9 +62,8 @@
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/scripts/install-cvw\\.sh$/"],
       "matchStrings": ["CVW_COMMIT=\"(?<currentDigest>[a-f0-9]+)\""],
-      "depNameTemplate": "openhwgroup/cvw",
-      "datasourceTemplate": "git-refs",
-      "packageNameTemplate": "https://github.com/openhwgroup/cvw",
+      "depNameTemplate": "openhwfoundation/cvw",
+      "datasourceTemplate": "github-digest",
       "currentValueTemplate": "main"
     },
     {
@@ -74,9 +71,8 @@
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/scripts/install-cve2\\.sh$/"],
       "matchStrings": ["CVE2_DV_COMMIT=\"(?<currentDigest>[a-f0-9]+)\""],
-      "depNameTemplate": "openhwgroup/cv32e20-dv",
-      "datasourceTemplate": "git-refs",
-      "packageNameTemplate": "https://github.com/openhwgroup/cv32e20-dv",
+      "depNameTemplate": "openhwfoundation/cv32e20-dv",
+      "datasourceTemplate": "github-digest",
       "currentValueTemplate": "main"
     },
     {
@@ -84,9 +80,8 @@
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/scripts/install-cve4\\.sh$/"],
       "matchStrings": ["CVE4_DV_COMMIT=\"(?<currentDigest>[a-f0-9]+)\""],
-      "depNameTemplate": "openhwgroup/cv32e40p-dv-review",
-      "datasourceTemplate": "git-refs",
-      "packageNameTemplate": "https://github.com/openhwgroup/cv32e40p-dv-review",
+      "depNameTemplate": "openhwfoundation/cv32e40p-dv-review",
+      "datasourceTemplate": "github-digest",
       "currentValueTemplate": "main"
     },
     {
@@ -94,9 +89,8 @@
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/scripts/install-cve4\\.sh$/"],
       "matchStrings": ["CVE40X_DV_COMMIT=\"(?<currentDigest>[a-f0-9]+)\""],
-      "depNameTemplate": "openhwgroup/cv32e40x-dv",
-      "datasourceTemplate": "git-refs",
-      "packageNameTemplate": "https://github.com/openhwgroup/cv32e40x-dv",
+      "depNameTemplate": "openhwfoundation/cv32e40x-dv",
+      "datasourceTemplate": "github-digest",
       "currentValueTemplate": "main"
     },
     {
@@ -104,9 +98,8 @@
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/scripts/install-cve4\\.sh$/"],
       "matchStrings": ["CVE40X_CORE_HASH=\"(?<currentDigest>[a-f0-9]+)\""],
-      "depNameTemplate": "openhwgroup/cv32e40x",
-      "datasourceTemplate": "git-refs",
-      "packageNameTemplate": "https://github.com/openhwgroup/cv32e40x",
+      "depNameTemplate": "openhwfoundation/cv32e40x",
+      "datasourceTemplate": "github-digest",
       "currentValueTemplate": "master"
     },
     {
@@ -117,7 +110,7 @@
         "/^Dockerfile$/"
       ],
       "matchStrings": [
-        "riscv-toolchain-version:[^\\n]+\\n\\s+description:[^\\n]+\\n\\s+required: false\\n\\s+default: \\\"(?<currentValue>[\\d.]+)\\\"",
+        "riscv-toolchain-version:[^\\n]*\\n\\s+description:[^\\n]+\\n\\s+required: false\\n\\s+default: \\\"(?<currentValue>[\\d.]+)\\\"",
         "RISCV_TOOLCHAIN_VERSION[=:]\\s*\\\"?(?<currentValue>[\\d.]+)\\\"?"
       ],
       "depNameTemplate": "riscv-collab/riscv-gnu-toolchain",
@@ -129,11 +122,11 @@
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/actions/setup-tools/action\\.yml$/"],
       "matchStrings": [
-        "llvm-version:[^\\n]+\\n\\s+description:[^\\n]+\\n\\s+required: false\\n\\s+default: \\\"(?<currentValue>\\d+)\\\""
+        "llvm-version:[^\\n]*\\n\\s+description:[^\\n]+\\n\\s+required: false\\n\\s+default: \\\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\\\""
       ],
       "depNameTemplate": "llvm/llvm-project",
-      "datasourceTemplate": "github-tags",
-      "extractVersionTemplate": "^llvmorg-(?<version>\\d+)\\.\\d+\\.\\d+$"
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^llvmorg-(?<version>\\d+\\.\\d+\\.\\d+)$"
     },
     {
       "description": "Bundler version recorded in Gemfile.lock (kept in sync with .mise.toml gem:bundler)",
@@ -151,11 +144,11 @@
       "matchDepNames": [
         "tenstorrent/whisper",
         "riscv/riscv-isa-sim",
-        "openhwgroup/cvw",
-        "openhwgroup/cv32e20-dv",
-        "openhwgroup/cv32e40p-dv-review",
-        "openhwgroup/cv32e40x-dv",
-        "openhwgroup/cv32e40x"
+        "openhwfoundation/cvw",
+        "openhwfoundation/cv32e20-dv",
+        "openhwfoundation/cv32e40p-dv-review",
+        "openhwfoundation/cv32e40x-dv",
+        "openhwfoundation/cv32e40x"
       ],
       "minimumReleaseAge": null,
       "schedule": ["after 12am and before 5am"]

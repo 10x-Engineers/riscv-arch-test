@@ -1,0 +1,11 @@
+# VisionFive 2 (JH7110) multi-hart C tests (Breker litmus, upstream PR #3115): trial config.
+# Test harts are the four U74 cores, mhartid 1-4 (RVMODEL_HART_INDEX_BASE 1); mhartid 0 is the
+# S7 core (no data cache, so LR/SC always fault) and parks.
+name: visionfive2-rv64gc-litmus
+compiler_exe: riscv64-unknown-elf-gcc # executable name on $PATH or full path to executable
+objdump_exe: riscv64-unknown-elf-objdump # executable name on $PATH or full path to executable, optional
+ref_model_exe: /opt/sail-riscv/bin/sail_riscv_sim  # executable name on $PATH or full path to executable
+udb_config: ../visionfive2-rv64gc.yaml
+linker_script: link.ld
+dut_include_dir: . # Directory containing DUT specific rvmodel_macros.h header/
+harts: 4

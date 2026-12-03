@@ -8,4 +8,4 @@ ref_model_exe: sail_riscv_sim
 udb_config: ../visionfive2-rv64gc.yaml
 linker_script: link.ld
 dut_include_dir: . # Directory containing DUT specific rvmodel_macros.h header/
-harts: 4
+harts: 3

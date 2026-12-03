@@ -33,8 +33,9 @@ typedef unsigned long long trek_uint64_t;
 #define trek_t2c_get(thread_id) 0
 #define trek_flush_mbox_queue()
 
-// Tests boot into the lowest supported privilege mode, so read mhartid through T-SBI.
-#define trek_get_cpu_idx() tsbi_csr_read(CSR_MHARTID)
+// Tests boot into the lowest supported privilege mode; rvtest_hart_index() reads mhartid
+// through T-SBI and subtracts the DUT's RVMODEL_HART_INDEX_BASE.
+#define trek_get_cpu_idx() rvtest_hart_index()
 #define trek_get_timestamp() (0)
 
 volatile int trek_printf_lock = 0;

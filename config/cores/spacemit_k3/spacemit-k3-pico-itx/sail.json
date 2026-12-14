@@ -2,6 +2,12 @@
   "base": {
     "xlen": 64,
     "E": false,
+    // misa is implemented; misa.X reads 1 (UDB feature extractor on the board:
+    // NON_STANDARD_EXTENSION_IMPLEMENTED = true).
+    "misa": {
+      "implemented": true,
+      "has_non_standard_extensions": true
+    },
     // Sail 0.15/0.16 (ACT act4 sync, 2026-10-22): HPM widths and the self-write increment keep
     // the Sail 0.14.1 behavior; mcountinhibit covers CY, IR and the writable HPM counters.
     "hpmcounter_width_bits": 64,
@@ -59,18 +65,24 @@
       }
     },
     // With H: bit 10 (ecall from VS) and bits 20-23 (guest page faults) are delegatable too.
-    // Bit 3 (breakpoint) is delegatable on the K3, but Sail requires it hard-wired to 0 with Use_tcontrol
-    // reentrancy (Sail limitation): suites that boot with medeleg[3] = 1 (SdtrigS, SdtrigU) do not match here.
+    // Bit 3 (breakpoint) is delegatable on the K3 (csr_probe), but Sail 0.17.1 hard-wires it to 0 with
+    // Use_tcontrol reentrancy (Sail limitation; user decision 2026-12-14 to keep Use_tcontrol). Sdtrig cases
+    // that delegate breakpoints to S therefore expect M on Sail and differ on the board.
     "medeleg": {
       "delegatable_bits": {
         "len": 64,
-        "value": "0x0000_0000_00F0_B7FF"
+        "value": "0x0000_0000_00F0_B7F7"
       }
     },
     "mideleg": {
       "delegatable_bits": {
         "len": "xlen",
         "value": "0x0000_0808_0080_2222"
+      },
+      // After writing 0, mideleg reads 0x1444: only the VS bits H makes read-only one (probe 12, riscv-uart-single-elf #279).
+      "read_only_one_bits": {
+        "len": "xlen",
+        "value": "0x0000_0000_0000_0000"
       }
     },
     "xtval_nonzero": {
@@ -98,13 +110,22 @@
       "amocas_odd_register": "AMOCAS_Illegal",
       "fcsr_rm": "Fcsr_RM_Illegal",
       "pmpcfg_write_only": "PMP_ClearPermissions",
-      "xenvcfg_cbie": "Xenvcfg_ClearPermissions",
+      // Writing CBIE = 0b10 over 0b01 leaves 0b01 in menvcfg, senvcfg and henvcfg (probe 12, riscv-uart-single-elf #279).
+      "xenvcfg_cbie": "Xenvcfg_Ignore",
       "xtvec_mode": "Xtvec_Ignore",
+      // Writing MPP = 2 (reserved) over 3 or 1 reads back 0 (U) (probe 12, riscv-uart-single-elf #279).
+      "illegal_privilege": "IllegalPriv_Lowest",
       "rv32zdinx_odd_register": "Zdinx_Illegal"
     },
     "mstatus": {
       "fs_legal_states": "ExtContext_FourState",
       "vs_legal_states": "ExtContext_FourState"
+    },
+    // CBIE 0b00, 0b01 and 0b11 all hold in menvcfg, senvcfg and henvcfg (probe 12, riscv-uart-single-elf #279).
+    "envcfg": {
+      "menvcfg_legal_cbie": "CBIE_AllowFlushAndInval",
+      "senvcfg_legal_cbie": "CBIE_AllowFlushAndInval",
+      "henvcfg_legal_cbie": "CBIE_AllowFlushAndInval"
     },
     "privileged_isa_version": "Privileged_ISA_1_13"
   },
@@ -289,7 +310,9 @@
     "reservation": {
       "reservation_set_size_exp": 6,
       "require_exact_reservation_addr": false,
-      "invalidate_on_same_hart_store": false
+      "invalidate_on_same_hart_store": false,
+      // lr.d, mret, sc.d: the sc.d fails (1); lr.d, sc.d succeeds (probe 12, riscv-uart-single-elf #279).
+      "invalidate_on_xret": true
     },
     "interrupts": {
       "machine": {
@@ -322,89 +345,99 @@
   "extensions": {
     // Sail 0.15/0.16 extension blocks (C: misa mutability; the others are not implemented or not tested).
     "C": { "mutable_misa": false },
-    // Sdtrig: values from sdtrig_probe v1-v3 (single-ELF #191, #192, #194), see the K3 UDB config.
-    // Sail 0.16 gives every trigger the same types. On the K3 triggers 0-2 are mcontrol6 only and
-    // trigger 3 is icount/itrigger/etrigger only, so all four types are enabled here; tests that read
-    // tinfo or write an unsupported type to a trigger expect the Sail behaviour (Sail limitation).
-    // Sail also has no legal-value lists for match/size/action (K3: match 0/1, size 0/1/2/3/5, action 0/2/3/4).
+    // Sdtrig: values from sdtrig_probe v1-v7 (single-ELF #191-#197), see the K3 UDB config.
+    // Triggers 0-2 are mcontrol6 only (tinfo 0x40); trigger 3 is icount, itrigger and etrigger (tinfo 0x38).
+    // Sail has no legal-value lists for match/size/action (K3: match 0/1 on triggers 0-2 (probe 12, riscv-uart-single-elf #279),
+    // size 0/1/2/3/5, action 0/2/3/4): tests that write other values expect Sail's (Sail gap).
     "Sdtrig": {
       "supported": true,
-      // `breakpoint_reentrancy` must be one of the below strings:
-      // . `Use_tcontrol`: use the `mte` and `mpte` bits in the `tcontrol` CSR (this also makes the `tcontrol` CSR available)
-      // . `Use_interrupt_enables`: use `mstatus.MIE` and the `SIE` bits in `sstatus` and `vsstatus`
-      // . `No_reentrancy_support`: no specific support for reentrancy
-      // Note: `Use_tcontrol` hardwires medeleg[3] to 0, which breaks the
-      // `sbreak` test in `riscv-tests`.
-      // K3: tcontrol (sdtrig_probe v5, single-ELF #196).
-      "breakpoint_reentrancy": "Use_interrupt_enables",
-      "etrigger": {
-        "supported": true,
-        // A bit set to 1 in this value specifies that the
-        // corresponding exception is supported by the trigger.
-        // Triggers for reserved exceptions are not supported.  This
-        // value is ignored when `etrigger` is not supported.
-        "supported_exceptions": { "len": "xlen", "value": "0xf0bffe" }
-      },
-      "hcontext": { "supported": true },
-      // Triggers
-      "icount": {
-        "supported": true,
-        "count_hardwired_one": true,
-        // Whether a `tdata1` write to an `icount` trigger with
-        // `count`=1 also makes it pending when that write's instruction
-        // matches the trigger.
-        "self_write_sets_pending": true
-      },
-      "itrigger": {
-        "supported": true,
-        // A bit set to 1 in this value specifies that the
-        // corresponding interrupt is supported by the trigger.
-        // Triggers for reserved interrupts are not supported.  This
-        // value is ignored when `itrigger` is not supported.
-        "supported_interrupts": { "len": "xlen", "value": "0x80800803eee" }
-      },
-      "mcontrol6": {
-        "supported": true,
-        // If `mcontrol6` is supported, this value needs to be in the range
-        // 0 < `maskmax6` < XLEN.
-        "maskmax6": 8,
-        // Whether an address selection matches all the accessed addresses.
-        // If set to `false`, it matches only the lowest address.
-        "address_select_matches_all_addresses": true,
-        // Maximum length of a chain. This cannot exceed the number of
-        // triggers.  A value of 0 implies chains are not supported.
-        "max_chain_length": 2
-      },
-      "textra": {
-        // Which context matches are supported. Writes of unsupported
-        // `mhselect` and `sselect` values are legalized to 0 (ignore).
-        "mhselect": {
-          // Values 1, 4 and 5, match on `mcontext`. Requires the
-          // `mcontext` CSR. Values 1 and 5 also require H.
-          "mcontext_match": true,
-          // Values 2 and 6, match on the VMID in `hgatp`. Requires H.
-          "vmid_match": true
-        },
-        "sselect": {
-          // Value 1, match on `scontext`. Requires S and the `scontext`
-          // CSR.
-          "scontext_match": true,
-          // Value 2, match on the ASID in `satp` or `vsatp`. Requires S.
-          "asid_match": true
-        },
-        // The number of implemented `mhvalue` and `svalue` bits. Bits
-        // above these are read only zero. At most 6 and 16 on RV32,
-        // 13 and 32 on RV64.
-        "mhvalue_len": 13,
-        "svalue_len": 32   // K3 has 34 writable svalue bits (35:2); Sail 0.16 allows at most 32
-      },
-      // CSRs
-      "mcontext": { "supported": true },
-      // The number of supported triggers.  This has to be
-      // non-negative, and greater than 0 if Sdtrig is supported.
-      // The model does not support more than 16 triggers.
       "num_triggers": 4,
-      "scontext": { "supported": true }
+      // M-mode triggers are gated by tcontrol.mte, not mstatus.MIE (sdtrig_probe v4/v5, single-ELF #195, #196).
+      // Measured values kept over SpacemiT's Use_interrupt_enables (user decision 2026-12-14).
+      "breakpoint_reentrancy": "Use_tcontrol",
+      "tcontrol": { "supported": true },
+      "mcontext": { "supported": true },
+      "hcontext": { "supported": true, "width": 13 },
+      "scontext": { "supported": true, "width": 32 },
+      // Context matches: tdata3 holds mhselect 4 and 6 and sselect 1 and 2 on trigger 0 (probe 12, riscv-uart-single-elf #279),
+      // as SpacemiT's config review said.
+      "triggers": [
+        {
+          "mcontrol6": {
+            // NAPOT tdata2 keeps 7 trailing ones.
+            "maskmax6": 8,
+            "address_select_matches_all_addresses": true,
+            // size 0 (any), 1 (8), 2 (16), 3 (32), 5 (64); 4 (48) and 6 (128) read back otherwise.
+            "supported_address_access_sizes": {
+              "bits8": true, "bits16": true, "bits32": true, "bits48": false, "bits64": true, "bits128": false
+            },
+            "supported_data_access_sizes": {
+              "bits8": true, "bits16": true, "bits32": true, "bits48": false, "bits64": true
+            },
+            "allowed_modes": { "m": true, "s": true, "u": true, "vs": true, "vu": true },
+            "allowed_accesses": "Allow_All",
+            "allow_chain": true,
+            "textra_cfg": {
+              "Some": {
+                "mhselect": { "mcontext_match": true, "vmid_match": true },
+                "sselect": { "scontext_match": true, "asid_match": true }
+              }
+            },
+            "tselects": [0, 1, 2]
+          }
+        },
+        {
+          "icount": {
+            // count reads 1 whatever is written.
+            "count_is_hardwired_one": true,
+            // SpacemiT config review 2026-11-20 (probe 6: the arming csrw is counted).
+            "self_write_sets_pending": true,
+            "allowed_modes": { "m": true, "s": true, "u": true, "vs": true, "vu": true },
+            "textra_cfg": {
+              "Some": {
+                "mhselect": { "mcontext_match": true, "vmid_match": true },
+                "sselect": { "scontext_match": true, "asid_match": true }
+              }
+            },
+            "tselects": [3]
+          }
+        },
+        {
+          "itrigger": {
+            // tdata2 after writing all ones.
+            "supported_interrupts": { "len": "xlen", "value": "0x80800803eee" },
+            "allowed_modes": { "m": true, "s": true, "u": true, "vs": true, "vu": true },
+            "textra_cfg": {
+              "Some": {
+                "mhselect": { "mcontext_match": true, "vmid_match": true },
+                "sselect": { "scontext_match": true, "asid_match": true }
+              }
+            },
+            "tselects": [3]
+          }
+        },
+        {
+          "etrigger": {
+            // tdata2 after writing all ones.
+            "supported_exceptions": { "len": "xlen", "value": "0xf0bffe" },
+            "allowed_modes": { "m": true, "s": true, "u": true, "vs": true, "vu": true },
+            "textra_cfg": {
+              "Some": {
+                "mhselect": { "mcontext_match": true, "vmid_match": true },
+                "sselect": { "scontext_match": true, "asid_match": true }
+              }
+            },
+            "tselects": [3]
+          }
+        }
+      ],
+      // chain holds on trigger 0 but not on trigger 1.
+      "mcontrol6": { "max_chain_length": 2 },
+      "textra": {
+        "supported": true,
+        "mhvalue_len": 13,
+        "svalue_len": 32   // the K3 has 34 writable svalue bits (35:2); Sail allows at most 32
+      }
     },
     "Smdbltrp": { "supported": false },
     "Ssdbltrp": { "supported": false },
@@ -488,6 +521,8 @@
         "samo_guest_page_fault": true
       },
       "supported": true,
+      // hedeleg reads 0xb1fe after writing all ones (csr_probe, observation.md): bit 0 read-only zero.
+      "hedeleg_zero_writable": false,
       "geilen": 7,
       "guest_page_fault_writes_htval": true,
       "hgatp_modes": {
@@ -825,13 +860,13 @@
       "Ssstateen": {
         "supported": true
       },
-      // Sail 0.16 per-bit masks. SE0 writable for Ssstateen (revision 2, as upstream sail-RVA23S64).
-      // ENVCFG writable for Smstateen; CONTEXT writable in mstateen0 and hstateen0 (sdtrig_probe v2).
-      "mstateen0": {"SE0": "CSRBit_Writable", "ENVCFG": "CSRBit_Writable", "CONTEXT": "CSRBit_Writable", "P1P13": "CSRBit_ReadOnlyZero", "SRMCFG": "CSRBit_ReadOnlyZero", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
+      // Per-bit masks. mstateen0 and hstateen0 read 0xde00000000000000 after writing all ones (sdtrig_probe v2):
+      // SE0, ENVCFG, CSRIND, AIA, IMSIC and CONTEXT writable (Sail has no AIA/IMSIC bits).
+      "mstateen0": {"SE0": "CSRBit_Writable", "ENVCFG": "CSRBit_Writable", "CSRIND": "CSRBit_Writable", "CONTEXT": "CSRBit_Writable", "P1P13": "CSRBit_ReadOnlyZero", "SRMCFG": "CSRBit_ReadOnlyZero", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
       "mstateen1": {"SE1": "CSRBit_Writable"},
       "mstateen2": {"SE2": "CSRBit_Writable"},
       "mstateen3": {"SE3": "CSRBit_Writable"},
-      "hstateen0": {"ENVCFG": "CSRBit_Writable", "CONTEXT": "CSRBit_Writable", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
+      "hstateen0": {"ENVCFG": "CSRBit_Writable", "CSRIND": "CSRBit_Writable", "CONTEXT": "CSRBit_Writable", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
       "sstateen0": {"FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"}
     },
     "Ssqosid": {
@@ -839,12 +874,45 @@
       "rcid_length": 1,
       "mcid_length": 1
     },
+    // PBMT=IO: an instruction fetch from an IO page takes an instruction access fault on the K3
+    // (Svpbmt IO tests, run of 2026-11-23); everything else is as main memory, as no other difference was seen.
     "Svpbmt": {
-      "supported": true
+      "supported": true,
+      "nc_overrides": { "None": null },
+      "io_overrides": {
+        "Some": {
+          "coherent": true,
+          "executable": false,
+          "readable": true,
+          "writable": true,
+          "misaligned_exceptions": {
+            "load_store": { "None": null },
+            "vector": { "None": null },
+            "amo": "AccessFault",
+            "lrsc": "AccessFault"
+          },
+          "atomic_support": "AMOArithmetic",
+          "misaligned_atomicity_granule_size_exp": 0,
+          "vector_misaligned_atomicity_granule_size_exp": 0,
+          "reservability": "RsrvEventual",
+          "supports_cbo_zero": true,
+          "supports_pte_read": true,
+          "supports_pte_write": true
+        }
+      }
     },
+    // Svvptc is optional (RVA23S64 expansion option) and the K3 does not implement it (user, 2026-12-14).
     "Svvptc": {
       "supported": false
-    }
-  },
-  "$schema": "/home/lpt-10xe/riscv-sail-0.14/share/sail-riscv/sail_riscv_config_schema.json"
+    },
+    "Shlcofideleg": { "supported": false },
+    "Smcdeleg": { "supported": false },
+    "Ssccfg": { "supported": false },
+    // Smcsrind/Sscsrind are in the device tree (used by AIA, which Sail does not model).
+    // Writing all ones reads back miselect 0xff, siselect and vsiselect 0x1ff (probe 12, riscv-uart-single-elf #279). The spec says
+    // they support 0..0xFFF at a minimum, and Sail requires at least 12 bits, so 12 is set here; whether the
+    // K3 holds 0xFFF itself is not measured yet (all ones is not a legal value, so its read-back proves little).
+    "Smcsrind": { "supported": true, "miselectlen": 12 },
+    "Sscsrind": { "supported": true, "siselectlen": 12 }
+  }
 }

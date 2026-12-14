@@ -189,6 +189,16 @@ params:
   MSTATEEN_AIA_TYPE: rw
   MSTATEEN_IMSIC_TYPE: rw
   MSTATEEN_CONTEXT_TYPE: rw
+  # Per-bit stateen types the riscv-udb package requires (act4 #3436); same values as sail.json Stateen.
+  MSTATEEN0_SE0_TYPE: rw
+  MSTATEEN0_C_TYPE: read-only-0
+  MSTATEEN1_SE1_TYPE: rw
+  MSTATEEN2_SE2_TYPE: rw
+  MSTATEEN3_SE3_TYPE: rw
+  HSTATEEN0_C_TYPE: read-only-0
+  SSTATEEN0_C_TYPE: read-only-0
+  # hedeleg reads 0xb1fe after writing all ones (csr_probe, observation.md): bit 0 is read-only zero.
+  HEDELEG_IAM_WRITABLE: false
   # Sdtrig, measured by sdtrig_probe v1-v3 (single-ELF #191, #192, #194; M-mode, misa.H set):
   # tselect stops at 3. Triggers 0-2: tinfo 0x40 (mcontrol6 only). Trigger 3: tinfo 0x38 (icount,
   # itrigger, etrigger). mcontrol6: match 0/1, size 0/1/2/3/5, action 0/2/3/4, NAPOT tdata2 keeps 7
@@ -196,12 +206,14 @@ params:
   # execute/load/store and select writable. icount count reads 1 whatever is written. tcontrol reads 0.
   # sdtrig_probe v4/v5 (single-ELF #195, #196): M-mode triggers do not fire with mstatus.MIE = 1 and tcontrol.mte = 0;
   # tcontrol mte/mpte are writable (0x88) and with mte = 1 a store trigger fires with MIE = 0: tcontrol reentrancy.
-  # textra64 (tdata3): mhvalue 13 bits, svalue 34 bits; mhselect/sselect read 0 after writing all ones (reserved
-  # values), so which context matches exist is UNVERIFIED and they are declared unsupported.
+  # textra64 (tdata3): mhvalue 13 bits, svalue 34 bits; mhselect 4 and 6 and sselect 1 and 2 hold on trigger 0
+  # (probe 12, riscv-uart-single-elf #279), so all four context matches are supported.
   SDTRIG_NUM_TRIGGERS: 4
-  # medeleg[3] is delegatable on the K3 as well; Sail 0.16 cannot model that with Use_tcontrol (see sail.json).
-  SDTRIG_BREAKPOINT_REENTRANCY: Use_interrupt_enables   # SpacemiT config 2026-11-20
-  TCONTROL_IMPLEMENTED: false   # present on the board, but Sail 0.16 models tcontrol only with Use_tcontrol reentrancy
+  # Reentrancy: tcontrol, as measured by sdtrig_probe v4/v5 (SpacemiT's review said Use_interrupt_enables; measured
+  # values kept, user decision 2026-12-14). medeleg[3] is delegatable on the K3 as well, but UDB and Sail 0.17.1
+  # require it to be 0 with Use_tcontrol, so MEDELEG_DELEGATABLE[3] is false (known gap, see below).
+  SDTRIG_BREAKPOINT_REENTRANCY: Use_tcontrol
+  TCONTROL_IMPLEMENTED: true
   TDATA2_IMPLEMENTED: true
   TDATA3_IMPLEMENTED: true
   SDTRIG_M_WRITABLE: true
@@ -220,7 +232,9 @@ params:
   SDTRIG_ETRIGGER_SUPPORTED_TRIGGERS: [false, false, false, true]
   SDTRIG_MCONTROL6_MASKMAX6: 8
   SDTRIG_MAX_CHAIN_LENGTH: 2
-  SDTRIG_MCONTROL6_MATCH_LEGAL_VALUES: [0, 1, 2, 3, 4, 5]   # SpacemiT config 2026-11-20; no Sail setting (Sail gap)
+  # Only match 0 and 1 hold on triggers 0, 1 and 2 (match 0..15 written one at a time, probe 12, riscv-uart-single-elf #279);
+  # SpacemiT's review said 0..5. No Sail setting (Sail gap).
+  SDTRIG_MCONTROL6_MATCH_LEGAL_VALUES: [0, 1]
   SDTRIG_MCONTROL6_SIZE_LEGAL_VALUES: [0, 1, 2, 3, 5]
   SDTRIG_MCONTROL6_SELECT_WRITABLE: true
   SDTRIG_MCONTROL6_EXECUTE_WRITABLE: true
@@ -237,11 +251,6 @@ params:
   SDTRIG_TEXTRA_MHSELECT_VMID_MATCH: true
   SDTRIG_TEXTRA_SSELECT_SCONTEXT_MATCH: true
   SDTRIG_TEXTRA_SSELECT_ASID_MATCH: true
-  # Sdtrig debug-mode fields (not reachable from ACT).
-  DCSR_MPRVEN_TYPE: rw
-  DCSR_STEPIE_TYPE: rw
-  DCSR_STOPCOUNT_TYPE: rw
-  DCSR_STOPTIME_TYPE: rw
   # Zawrs params (upstream sail-RVA23S64 value, UNVERIFIED on the K3)
   ZAWRS_NTO_IS_NOP: false
   # CBO params
@@ -494,15 +503,17 @@ params:
   VFREDUSUM_FINAL_NODE_ELEMENT_BEHAVIOR: "copy"
   IMPRECISE_VECTOR_TRAP_SETTABLE: false
   RVV_VL_WHEN_AVL_LT_DOUBLE_VLMAX: "ceil(AVL/2)"
-  # Same bits as sail.json medeleg.delegatable_bits (0xf0b7ff). With H: bit 10 (ecall from VS) and 20-23
+  # Same bits as sail.json medeleg.delegatable_bits (0xf0b7f7). With H: bit 10 (ecall from VS) and 20-23
   # (guest page faults) are delegatable too, as on k3-uart-hypervisor #5 (megrez-hypervisor-sail015 config).
-  # Bit 3 (breakpoint) is delegatable (SpacemiT config 2026-11-20; ACT setup sets it and the K3 keeps it).
+  # Bit 3 (breakpoint) IS delegatable on the K3 (SpacemiT config 2026-11-20; ACT setup sets it and the K3 keeps it),
+  # but riscv-udb 0.1.0a0 and Sail 0.17.1 both require it to be 0 with Use_tcontrol reentrancy, so it is false here
+  # (known UDB/Sail gap; Sdtrig cases that delegate breakpoints differ on the board).
   MEDELEG_DELEGATABLE:
     [
       true,
       true,
       true,
-      true,
+      false,
       true,
       true,
       true,

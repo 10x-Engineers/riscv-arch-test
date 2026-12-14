@@ -79,6 +79,28 @@ rvmodel_runner_mtvec:                    \
     csrw mtvec, T1                      ;\
     li   T1, 1 << 7 /* misa.H */        ;\
     csrs misa, T1                       ;\
+    /* IMSIC guest files 1-7: eidelivery = 1, eithreshold = 0, enable identity 1 (see RVMODEL_SET_GUEST_EXT_INT) */ ;\
+    li   T2, 7                          ;\
+77: li   T1, 0x3f << 12                 ;\
+    csrc hstatus, T1                    ;\
+    slli T1, T2, 12                     ;\
+    csrs hstatus, T1 /* VGEIN = guest */ ;\
+    li   T1, 0x70                       ;\
+    csrw 0x250, T1 /* vsiselect */      ;\
+    li   T1, 1                          ;\
+    csrw 0x251, T1 /* vsireg: eidelivery */ ;\
+    li   T1, 0x72                       ;\
+    csrw 0x250, T1                      ;\
+    csrw 0x251, zero /* eithreshold */  ;\
+    li   T1, 0xc0                       ;\
+    csrw 0x250, T1                      ;\
+    li   T1, 2                          ;\
+    csrw 0x251, T1 /* eie0: identity 1 */ ;\
+    addi T2, T2, -1                     ;\
+    bnez T2, 77b                        ;\
+    li   T1, 0x3f << 12                 ;\
+    csrc hstatus, T1                    ;\
+    csrw 0x250, zero                    ;\
     .pushsection .text,"ax",@progbits   ;\
     .option push                        ;\
     .option norvc                       ;\
@@ -276,16 +298,31 @@ rvmodel_k3_mtvec:                       ;\
 
 ##### Guest External Interrupts #####
 
-// The X100 has 7 guest interrupt files (GEILEN 7, hgeie writable 0xfe), so ACT needs a way to set
-// and clear an hgeip bit. On the K3 that is a write to a guest interrupt file of the AIA IMSIC,
-// whose addresses (hart and guest index bits of the IMSIC at 0xe0400000) are not measured on the
-// board yet. Until then these raise nothing, as in the K3 hypervisor config
-// (megrez-hypervisor-sail015): the Sail reference build replaces them with its own
-// (sail_macros.h), and on the board the few tests that need a guest external interrupt fail
-// visibly instead of blocking every build.
-// TODO: implement via the K3 IMSIC guest interrupt files and verify on the board.
-#define RVMODEL_SET_GUEST_EXT_INT(_GEI, _R1, _R2)
-#define RVMODEL_CLR_GUEST_EXT_INT(_GEI, _R1, _R2)
+// The X100 has 7 guest interrupt files (GEILEN 7). Measured with probe 16 (single-ELF #283): guest file g of
+// hart 0 is the IMSIC page at 0xe0400000 + g * 0x1000 (the S-level file is 0xe0400000); writing identity 1 to
+// its seteipnum_le sets hgeip bit g. RVMODEL_BOOT enables identity 1 in guest files 1-7. Setting writes the
+// identity; clearing clears eip0 bit 1 of that guest file through vsiselect/vsireg with hstatus.VGEIN = g
+// (M or HS only). _GEI must not be _R1 or _R2.
+#define K3_IMSIC_S_FILE 0xe0400000
+#define RVMODEL_SET_GUEST_EXT_INT(_GEI, _R1, _R2) \
+    slli _R2, _GEI, 12                ;\
+    li   _R1, K3_IMSIC_S_FILE         ;\
+    add  _R2, _R2, _R1                ;\
+    li   _R1, 1                       ;\
+    sw   _R1, 0(_R2)                  ;\
+    fence
+
+#define RVMODEL_CLR_GUEST_EXT_INT(_GEI, _R1, _R2) \
+    csrr _R1, hstatus                 ;\
+    li   _R2, 0x3f << 12              ;\
+    csrc hstatus, _R2                 ;\
+    slli _R2, _GEI, 12                ;\
+    csrs hstatus, _R2                 ;\
+    li   _R2, 0x80                    ;\
+    csrw 0x250, _R2 /* vsiselect: eip0 */ ;\
+    li   _R2, 2                       ;\
+    csrc 0x251, _R2 /* vsireg */      ;\
+    csrw hstatus, _R1
 
 ##### Sscofpmf #####
 

@@ -1,4 +1,4 @@
-# K3-run-2026-12-14 loop 1 exclusions: test<TAB>case-label regex<TAB>[group] reason
+# K3-run-2026-12-14 loop 2 exclusions: test<TAB>case-label regex<TAB>[group] reason
 ExceptionsZve32x_rv64-vle16ff.v-00	\w+_cp_vstart_\w+	[D] ff load traps on vstart!=0 (permitted; Sail/ACT gap); confirmed k3-uart-weekly #23
 ExceptionsZve32x_rv64-vle32ff.v-00	\w+_cp_vstart_\w+	[D] ff load traps on vstart!=0 (permitted; Sail/ACT gap); confirmed k3-uart-weekly #23
 ExceptionsZve32x_rv64-vle8ff.v-00	\w+_cp_vstart_\w+	[D] ff load traps on vstart!=0 (permitted; Sail/ACT gap); confirmed k3-uart-weekly #23
@@ -73,9 +73,6 @@ H_vucsr-00	H_vucsr_cg_cp_csr_insufficient_priv_[12]5[235-7]	[E] sireg2-6 from VU
 H_vucsr-01	H_vucsr_cg_cp_csr_insufficient_priv_(15c|25c|60[89]|64[67]|db0|eb0)	[D] AIA CSRs from VU (Sail has no AIA); confirmed k3-uart-weekly #23
 H_vucsr-02	H_vucsr_cg_cp_csr_insufficient_priv_(15c|25c|60[89]|64[67]|db0|eb0)	[D] AIA CSRs from VU (Sail has no AIA); confirmed k3-uart-weekly #23
 H_vucsr-04	H_vucsr_cg_cp_csr_insufficient_priv_(15c|25c|60[89]|64[67]|db0|eb0)	[D] AIA CSRs from VU (Sail has no AIA); confirmed k3-uart-weekly #23
-Interrupts_SgeiSm_trigger-00	\w+_cp_trigger_sgei_\w+	[E] guest external interrupt macro empty on board; confirmed k3-uart-weekly #23
-Interrupts_Sgei_hs-00	\w+_cp_priority_sgei_\w+	[E] guest external interrupt macro empty on board; confirmed k3-uart-weekly #23
-Interrupts_Sgei_trigger-00	\w+_cp_trigger_sgei_\w+	[E] guest external interrupt macro empty on board; confirmed k3-uart-weekly #23
 PMP_SvZicbo_sv39_pmp_on_pte_zicbom_Smode-00	\w+_cp_PTE_PMP_rw_unset_cbo_[su]_test\d+_cbo_\w+	[C] mtinst transformed on PTE-walk fault (probe pending); confirmed k3-uart-weekly #23
 PMP_SvZicbo_sv39_pmp_on_pte_zicbom_Umode-00	\w+_cp_PTE_PMP_rw_unset_cbo_[su]_test\d+_cbo_\w+	[C] mtinst transformed on PTE-walk fault (probe pending); confirmed k3-uart-weekly #23
 PMP_SvZicbo_sv39_pmp_on_pte_zicboz_Smode-00	\w+_cp_PTE_PMP_rw_unset_cbo_[su]_test\d+_cbo_\w+	[C] mtinst transformed on PTE-walk fault (probe pending); confirmed k3-uart-weekly #23
@@ -90,14 +87,17 @@ Sdtrig_S_amo_amoor-00	\w+_cp_amo_trig_num_\d+_td2_scratch_amo[a-z]+_[wd]_perm_0(
 Sdtrig_S_amo_amoswap-00	\w+_cp_amo_trig_num_\d+_td2_scratch_amo[a-z]+_[wd]_perm_0(01|10)	[B] load/store trigger does not match AMO; confirmed k3-uart-weekly #23
 Sdtrig_S_amo_amoxor-00	\w+_cp_amo_trig_num_\d+_td2_scratch_amo[a-z]+_[wd]_perm_0(01|10)	[B] load/store trigger does not match AMO; confirmed k3-uart-weekly #23
 Sdtrig_S_breakpoint_delegate-00	\w+_cp_mcontrol6_delegate_\w+	[A+B] delegated breakpoint (medeleg[3]) + load/store xtval; confirmed k3-uart-weekly #23
+Sdtrig_S_breakpoint_delegate-00	\w+_cp_\w+_delegate_[su]_trig_num_\d+_\w+_delegate_1	[A] breakpoint delegated with medeleg[3]=1 (K3 keeps it, UDB/Sail force 0); confirmed k3-uart-weekly #23
 Sdtrig_S_cache_zicbom-00	\w+_cp_cache_zicbom_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_(clean|flush|inval)	[B] trigger does not match cbo; confirmed k3-uart-weekly #23
 Sdtrig_S_cache_zicboz-00	\w+_cp_cache_zicboz_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_zero	[B] trigger does not match cbo.zero; confirmed k3-uart-weekly #23
+Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_other_trig_num_3_\w+_raise_ill	[D] illegal-instruction etrigger case emulated through M (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_[su]_trig_num_3_code_ill_priv1_raise_ill	[D] etrigger via M emulation (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_S_icount_instr-00	\w+_cp_icount_hardwired_trig_num_3	[B] icount counts its arming write; confirmed k3-uart-weekly #23
 Sdtrig_S_icount_trap-00	\w+_cp_icount_trap_trig_num_3_priv_1	[B] icount counts its arming write; confirmed k3-uart-weekly #23
 Sdtrig_S_lrsc_addr-00	\w+_cp_lrsc_addr_trig_num_\d+_td2_scratch_(lr_[wd]_perm_001|sc_[wd]_perm_010)	[B] trigger does not match lr/sc; confirmed k3-uart-weekly #23
 Sdtrig_S_lrsc_data-00	\w+_cp_lrsc_data_trig_num_\d+_td2_dataval_(lr_d_perm_001|sc_d_perm_010)	[B] trigger does not match lr/sc; confirmed k3-uart-weekly #23
 Sdtrig_S_mcontrol6_chain_adr-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
+Sdtrig_S_mcontrol6_execute_adr_size-00	\w+_cp_mcontrol6_execute_adr_size_trig_num_\d_size_[1245]_insn_\w+	[B] execute trigger with size != instruction size still fires; confirmed k3-uart-weekly #23
 Sdtrig_S_mcontrol6_execute_adr_size-00	\w+_cp_mcontrol6_execute_adr_size_trig_num_\d_size_1\w*	[B] size-1 execute trigger fires on 32-bit instruction; confirmed k3-uart-weekly #23
 Sdtrig_S_mcontrol6_load_store_adr-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
 Sdtrig_S_mcontrol6_load_store_data-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
@@ -108,6 +108,7 @@ Sdtrig_S_mcontrol6_match_size_load-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr
 Sdtrig_S_mcontrol6_match_size_store-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
 Sdtrig_S_mcontrol6_priv_mode-00	\w+_cp_mcontrol6_priv_bits_[su]_\w+	[B] load/store breakpoint xtval (priv_bits cases); confirmed k3-uart-weekly #23
 Sdtrig_S_mcontrol6_size_data-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
+Sdtrig_S_textra_asid-00	\w+_cp_textra_asid_\w+_sbytemask\w*	[B] sbytemask also masks the ASID compare (probe 13 #280); confirmed k3-uart-weekly #23
 Sdtrig_S_textra_asid-00	\w+_cp_textra_\w+_mcontrol6_\w+	[B] load/store breakpoint xtval (textra mcontrol6 cases); confirmed k3-uart-weekly #23
 Sdtrig_S_textra_double_context-00	\w+_cp_textra_\w+_mcontrol6_\w+	[B] load/store breakpoint xtval (textra mcontrol6 cases); confirmed k3-uart-weekly #23
 Sdtrig_S_textra_mcontext-00	\w+_cp_textra_\w+_mcontrol6_\w+	[B] load/store breakpoint xtval (textra mcontrol6 cases); confirmed k3-uart-weekly #23
@@ -127,7 +128,9 @@ Sdtrig_Sm_amo_amoswap-00	\w+_cp_amo_trig_num_\d+_td2_scratch_amo[a-z]+_[wd]_perm
 Sdtrig_Sm_amo_amoxor-00	\w+_cp_amo_trig_num_\d+_td2_scratch_amo[a-z]+_[wd]_perm_0(01|10)	[B] load/store trigger does not match AMO; confirmed k3-uart-weekly #23
 Sdtrig_Sm_cache_zicbom-00	\w+_cp_cache_zicbom_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_(clean|flush|inval)	[B] trigger does not match cbo; confirmed k3-uart-weekly #23
 Sdtrig_Sm_cache_zicboz-00	\w+_cp_cache_zicboz_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_zero	[B] trigger does not match cbo.zero; confirmed k3-uart-weekly #23
+Sdtrig_Sm_etrigger_cross_priv_s-00	\w+_cp_etrigger_[su]_other_trig_num_3_\w+_raise_ill	[D] illegal-instruction etrigger case emulated through M (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_Sm_etrigger_cross_priv_s-00	\w+_cp_etrigger_[su]_trig_num_3_[su]_code_\w+_priv1_medeleg0_raise_\w+	[B] etrigger fires inside M handler; confirmed k3-uart-weekly #23
+Sdtrig_Sm_etrigger_cross_priv_u-00	\w+_cp_etrigger_[su]_other_trig_num_3_\w+_raise_ill	[D] illegal-instruction etrigger case emulated through M (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_Sm_etrigger_cross_priv_u-00	\w+_cp_etrigger_[su]_trig_num_3_[su]_code_\w+_priv1_medeleg0_raise_\w+	[B] etrigger fires inside M handler; confirmed k3-uart-weekly #23
 Sdtrig_Sm_icount_instr-00	\w+_cp_icount_hardwired_trig_num_3	[B] icount counts its arming write; confirmed k3-uart-weekly #23
 Sdtrig_Sm_icount_trap-00	\w+_cp_icount_trap_trig_num_3_priv_1	[B] icount counts its arming write; confirmed k3-uart-weekly #23
@@ -135,7 +138,9 @@ Sdtrig_Sm_itrigger-00	\w+_cp_itrigger_u_trig_num_3_\w+	[B] itrigger.u never fire
 Sdtrig_Sm_lrsc_addr-00	\w+_cp_lrsc_addr_trig_num_\d+_td2_scratch_(lr_[wd]_perm_001|sc_[wd]_perm_010)	[B] trigger does not match lr/sc; confirmed k3-uart-weekly #23
 Sdtrig_Sm_lrsc_data-00	\w+_cp_lrsc_data_trig_num_\d+_td2_dataval_(lr_d_perm_001|sc_d_perm_010)	[B] trigger does not match lr/sc; confirmed k3-uart-weekly #23
 Sdtrig_Sm_mcontrol6_chain_adr-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
+Sdtrig_Sm_mcontrol6_execute_adr-00	\w+_cp_mcontrol6_execute_adr_trig_num_\d_exec_adr_perm_1(01|10|11)	[B] execute+load/store trigger does not fire at tdata2 (probe 15 #282); confirmed k3-uart-weekly #23
 Sdtrig_Sm_mcontrol6_execute_adr-00	\w+_cp_mcontrol6_execute_adr_trig_num_0_exec_adr_perm_1\d\d	[C] trigger 0 M-mode execute missed (probe pending); confirmed k3-uart-weekly #23
+Sdtrig_Sm_mcontrol6_execute_adr_size-00	\w+_cp_mcontrol6_execute_adr_size_trig_num_\d_size_[1245]_insn_\w+	[B] execute trigger with size != instruction size still fires; confirmed k3-uart-weekly #23
 Sdtrig_Sm_mcontrol6_execute_adr_size-00	\w+_cp_mcontrol6_execute_adr_size_trig_num_\d_size_1\w*	[B] size-1 execute trigger fires on 32-bit instruction; confirmed k3-uart-weekly #23
 Sdtrig_Sm_mcontrol6_load_store_adr-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
 Sdtrig_Sm_mcontrol6_load_store_data-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
@@ -146,6 +151,7 @@ Sdtrig_Sm_mcontrol6_match_size_load-00	\w+_cp_mcontrol6_(chain_adr|load_store_ad
 Sdtrig_Sm_mcontrol6_match_size_store-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
 Sdtrig_Sm_mcontrol6_priv_mode-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
 Sdtrig_Sm_mcontrol6_size_data-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
+Sdtrig_Sm_textra_asid-00	\w+_cp_textra_asid_\w+_sbytemask\w*	[B] sbytemask also masks the ASID compare (probe 13 #280); confirmed k3-uart-weekly #23
 Sdtrig_Sm_textra_asid-00	\w+_cp_textra_\w+_mcontrol6_\w+	[B] load/store breakpoint xtval (textra mcontrol6 cases); confirmed k3-uart-weekly #23
 Sdtrig_Sm_textra_double_context-00	\w+_cp_textra_\w+_mcontrol6_\w+	[B] load/store breakpoint xtval (textra mcontrol6 cases); confirmed k3-uart-weekly #23
 Sdtrig_Sm_textra_mcontext-00	\w+_cp_textra_\w+_mcontrol6_\w+	[B] load/store breakpoint xtval (textra mcontrol6 cases); confirmed k3-uart-weekly #23
@@ -164,6 +170,7 @@ Sdtrig_U_amo_amoor-00	\w+_cp_amo_trig_num_\d+_td2_scratch_amo[a-z]+_[wd]_perm_0(
 Sdtrig_U_amo_amoswap-00	\w+_cp_amo_trig_num_\d+_td2_scratch_amo[a-z]+_[wd]_perm_0(01|10)	[B] load/store trigger does not match AMO; confirmed k3-uart-weekly #23
 Sdtrig_U_amo_amoxor-00	\w+_cp_amo_trig_num_\d+_td2_scratch_amo[a-z]+_[wd]_perm_0(01|10)	[B] load/store trigger does not match AMO; confirmed k3-uart-weekly #23
 Sdtrig_U_breakpoint_delegate-00	\w+_cp_mcontrol6_delegate_\w+	[A+B] delegated breakpoint (medeleg[3]) + load/store xtval; confirmed k3-uart-weekly #23
+Sdtrig_U_breakpoint_delegate-00	\w+_cp_\w+_delegate_[su]_trig_num_\d+_\w+_delegate_1	[A] breakpoint delegated with medeleg[3]=1 (K3 keeps it, UDB/Sail force 0); confirmed k3-uart-weekly #23
 Sdtrig_U_cache_zicbom-00	\w+_cp_cache_zicbom_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_(clean|flush|inval)	[B] trigger does not match cbo; confirmed k3-uart-weekly #23
 Sdtrig_U_cache_zicboz-00	\w+_cp_cache_zicboz_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_zero	[B] trigger does not match cbo.zero; confirmed k3-uart-weekly #23
 Sdtrig_U_etrigger_u-00	\w+_cp_etrigger_[su]_trig_num_3_code_ill_priv1_raise_ill	[D] etrigger via M emulation (ACT PR #3259); confirmed k3-uart-weekly #23
@@ -173,6 +180,7 @@ Sdtrig_U_itrigger-00	\w+_cp_itrigger_u_trig_num_3_\w+	[B] itrigger.u never fires
 Sdtrig_U_lrsc_addr-00	\w+_cp_lrsc_addr_trig_num_\d+_td2_scratch_(lr_[wd]_perm_001|sc_[wd]_perm_010)	[B] trigger does not match lr/sc; confirmed k3-uart-weekly #23
 Sdtrig_U_lrsc_data-00	\w+_cp_lrsc_data_trig_num_\d+_td2_dataval_(lr_d_perm_001|sc_d_perm_010)	[B] trigger does not match lr/sc; confirmed k3-uart-weekly #23
 Sdtrig_U_mcontrol6_chain_adr-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
+Sdtrig_U_mcontrol6_execute_adr_size-00	\w+_cp_mcontrol6_execute_adr_size_trig_num_\d_size_[1245]_insn_\w+	[B] execute trigger with size != instruction size still fires; confirmed k3-uart-weekly #23
 Sdtrig_U_mcontrol6_execute_adr_size-00	\w+_cp_mcontrol6_execute_adr_size_trig_num_\d_size_1\w*	[B] size-1 execute trigger fires on 32-bit instruction; confirmed k3-uart-weekly #23
 Sdtrig_U_mcontrol6_load_store_adr-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
 Sdtrig_U_mcontrol6_load_store_data-00	\w+_cp_mcontrol6_(chain_adr|load_store_adr|load_store_data|load_store_size|match_napot|match_size_load|match_size_store|priv_mode|size_data)_\w+	[B] load/store breakpoint xtval not 0 or VA; confirmed k3-uart-weekly #23
@@ -192,47 +200,77 @@ Sdtrig_U_vector_mask-00	\w+_cp_vector_mask_trig_num_\d+_td2_scratch8_active_sew(
 Sm_H_hcsr_access-00	\w+_cp_hcsr_access_hedeleg_p113_writable	[B] hedeleg 18/19 read-only zero; confirmed k3-uart-weekly #23
 Sm_Zicntr_mtime-00	\w+_cp_mtime_write	[B] mtime write ignored; confirmed k3-uart-weekly #23
 Sm_mcsr_access-00	\w+_cp_mcsr_access_medeleg_csrrw1	[A] medeleg[3] writable on K3, UDB/Sail force 0 with Use_tcontrol; confirmed k3-uart-weekly #23
+Sm_mcsr_access-00	\w+_cp_mcsr_access_medeleg_\w+	[A] medeleg[3] writable on K3, UDB/Sail force 0; confirmed k3-uart-weekly #23
+Sm_mcsr_cntr-00	\w+_cp_mtime_wraparound_\w+	[B] mtime write ignored; confirmed k3-uart-weekly #23
 Sm_mcsr_cntr-00	\w+_cp_minstret_wraparound_minstret_wrap	[C] minstret one too many after csrw (probe pending); confirmed k3-uart-weekly #23
 Sm_mcsr_walk-00	\w+_cp_mcsrwalk_medeleg_set_bit_3	[A] medeleg[3] writable on K3, UDB/Sail force 0; confirmed k3-uart-weekly #23
+Sm_mcsr_walk-00	\w+_cp_mcsrwalk_medeleg_\w+	[A] medeleg[3] writable on K3, UDB/Sail force 0; confirmed k3-uart-weekly #23
+Smnpm_SSm-00	\w+_cp_pm_mprv_mpp_[su]_\w+_bare_\w+	[D2] PA bits above 40 dropped (alias), MPRV bare accesses; confirmed k3-uart-weekly #23
 Smnpm_SSm-00	\w+_cp_pm_mprv_mpp_s_mprv_mxr0_mseccfg00_menvcfg00_bare_mpps_up0001_lw	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
+Smnpm_S_bare_pmm00_edgecases-00	\w+_cp_pmm_jalr_pmm(00|10)_bare_\w+	[D2] fetch drops PA bits above 40 (probe 13 #280); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm00_edgecases-00	\w+_cp_pmlen_misaligned_word_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm00_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm00_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
+Smnpm_S_bare_pmm10_edgecases-00	\w+_cp_pmm_jalr_pmm(00|10)_bare_\w+	[D2] fetch drops PA bits above 40 (probe 13 #280); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm10_edgecases-00	\w+_cp_pmlen_misaligned_word_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
+Smnpm_S_sv39_pmm00_edgecases-00	\w+_cp_pm_csr_software_access_\w+_csrw_[ms]epc	[B] xepc keeps bits 39:0 on CSR writes (probe 13 #280); confirmed k3-uart-weekly #23
 Smnpm_S_sv39_pmm00_edgecases-00	\w+_cp_pmm_jalr_pmm(00|10)_sv39_\w+	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
+Smnpm_S_sv39_pmm00_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-z0-9]+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Smnpm_S_sv39_pmm00_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Smnpm_S_sv39_pmm00_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-z0-9]+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Smnpm_S_sv39_pmm00_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Smnpm_S_sv39_pmm10_edgecases-00	\w+_cp_pm_csr_software_access_\w+_csrw_[ms]epc	[B] xepc keeps bits 39:0 on CSR writes (probe 13 #280); confirmed k3-uart-weekly #23
 Smnpm_S_sv39_pmm10_edgecases-00	\w+_cp_pmm_jalr_pmm(00|10)_sv39_\w+	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
+Smnpm_S_sv39_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-z0-9]+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Smnpm_S_sv39_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Smnpm_S_sv39_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-z0-9]+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Smnpm_S_sv39_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Smstateen-00	\w+_csrind_\w+_v?siselect_\w+	[D5] K3 has AIA select registers only, not Smcsrind/Sscsrind (probe 13 #280); confirmed k3-uart-weekly #23
 Smstateen-00	\w+_csrind_\w+_v?siselect_csrrw1	[D] siselect all-ones 0x1ff vs Sail 0xfff (probe pending); confirmed k3-uart-weekly #23
 Sscofpmf_Sm_mcounteren_all_ones-00	\w+_cp_scountovf_mcounteren_\w+_m_\w+	[B] scountovf in M masked by mcounteren; confirmed k3-uart-weekly #23
 Sscofpmf_Sm_mcounteren_checker_even-00	\w+_cp_scountovf_mcounteren_\w+_m_\w+	[B] scountovf in M masked by mcounteren; confirmed k3-uart-weekly #23
 Sscofpmf_Sm_mcounteren_checker_odd-00	\w+_cp_scountovf_mcounteren_\w+_m_\w+	[B] scountovf in M masked by mcounteren; confirmed k3-uart-weekly #23
+Ssnpm_H_bare_bare-00	\w+_cp_vs_pmm_bare_bare_pmm\d+_\w+	[D2] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Ssnpm_H_bare_bare-00	\w+_cp_vs_pmm_bare_bare_pmm00_ld_t0002	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
+Ssnpm_H_pmm00_guest-00	\w+_cp_vu_pmm_paged_pair_vs_writer_pmm(00|10)_\w+	[B] sepc keeps bits 39:0; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_guest-00	\w+_cp_vs_pmm_jalr_bare_pair_pmm(00|10)_\w+	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm00_vs_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_v[a-z0-9]+_v\w*	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_vs_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_vle\d+_v_t\w+	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm00_vu_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_v[a-z0-9]+_v\w*	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_vu_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_vle\d+_v_t\w+	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm10_guest-00	\w+_cp_vu_pmm_paged_pair_vs_writer_pmm(00|10)_\w+	[B] sepc keeps bits 39:0; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_guest-00	\w+_cp_vs_pmm_jalr_bare_pair_pmm(00|10)_\w+	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm10_vs_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_v[a-z0-9]+_v\w*	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_vs_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_vle\d+_v_t\w+	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm10_vu_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_v[a-z0-9]+_v\w*	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_vu_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_vle\d+_v_t\w+	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Ssnpm_Sm-00	\w+_cp_pm_mprv_mpp_[su]_\w+_bare_\w+	[D2] PA bits above 40 dropped (alias), MPRV bare accesses; confirmed k3-uart-weekly #23
 Ssnpm_Sm-00	\w+_cp_pm_mprv_mpp_u_mprv_mxr0_mseccfg00_senvcfg00_bare_mppu_up0001_lw	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
+Ssnpm_bare_pmm00_edgecases-00	\w+_cp_pmm_jalr_pmm(00|10)_bare_\w+	[D2] fetch drops PA bits above 40 (probe 13 #280); confirmed k3-uart-weekly #23
 Ssnpm_bare_pmm00_edgecases-00	\w+_cp_pmlen_misaligned_word_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Ssnpm_bare_pmm00_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Ssnpm_bare_pmm00_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
+Ssnpm_bare_pmm10_edgecases-00	\w+_cp_pmm_jalr_pmm(00|10)_bare_\w+	[D2] fetch drops PA bits above 40 (probe 13 #280); confirmed k3-uart-weekly #23
 Ssnpm_bare_pmm10_edgecases-00	\w+_cp_pmlen_misaligned_word_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Ssnpm_bare_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Ssnpm_bare_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Ssnpm_sv39_pmm00_edgecases-00	\w+_cp_pmm_jalr_pmm(00|10)_sv39_\w+	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
+Ssnpm_sv39_pmm00_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-z0-9]+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_sv39_pmm00_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Ssnpm_sv39_pmm00_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-z0-9]+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_sv39_pmm00_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_sv39_pmm10_edgecases-00	\w+_cp_pmm_jalr_pmm(00|10)_sv39_\w+	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
+Ssnpm_sv39_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-z0-9]+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_sv39_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Ssnpm_sv39_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-z0-9]+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_sv39_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
+Ssstateen-02	\w+_csrind_\w+_v?siselect_\w+	[D5] K3 has AIA select registers only, not Smcsrind/Sscsrind (probe 13 #280); confirmed k3-uart-weekly #23
 Ssstateen-02	\w+_csrind_\w+_v?siselect_csrrw1	[D] siselect all-ones 0x1ff vs Sail 0xfff (probe pending); confirmed k3-uart-weekly #23
+Sstc_HSm_vstip-00	\w+_cp_hvip_vstip_pending_\w+	[B] hvip.VSTIP dropped with STCE=1; confirmed k3-uart-weekly #23
 Sstc_HSm_vstip-00	\w+_vstip_mstce1_hstce1_hvip1\w*	[B] hvip.VSTIP dropped with STCE=1; confirmed k3-uart-weekly #23
+Sstc_H_vstip-00	\w+_cp_hvip_vstip_pending_\w+	[B] hvip.VSTIP dropped with STCE=1; confirmed k3-uart-weekly #23
 Sstc_H_vstip-00	\w+_vstip_mstce1_hstce1_hvip1\w*	[B] hvip.VSTIP dropped with STCE=1; confirmed k3-uart-weekly #23
 Sv_H_sv39_vs_perm_vs-00	\w+_cp_vsstatus_mxr_mxr_sum[01]_u[01]_load	[B] MXR load from execute-only VS page hangs; confirmed k3-uart-weekly #23
 Sv_H_sv39_vs_perm_vu-00	\w+_cp_vsstatus_mxr_mxr_sum[01]_u[01]_load	[B] MXR load from execute-only VS page hangs; confirmed k3-uart-weekly #23

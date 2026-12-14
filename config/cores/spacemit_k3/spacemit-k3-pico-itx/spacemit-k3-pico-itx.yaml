@@ -502,7 +502,9 @@ params:
   VFREDUSUM_INACTIVE_NODE_ELEMENT_BEHAVIOR: "copy"
   VFREDUSUM_FINAL_NODE_ELEMENT_BEHAVIOR: "copy"
   IMPRECISE_VECTOR_TRAP_SETTABLE: false
-  RVV_VL_WHEN_AVL_LT_DOUBLE_VLMAX: "ceil(AVL/2)"
+  # The K3 sets vl = VLMAX for VLMAX < AVL < 2*VLMAX in M, S, U, VS and VU (K3-run-2026-12-14 baseline #23,
+  # *_V_vset_* tests; the SpacemiT review value ceil(AVL/2) does not match the board)
+  RVV_VL_WHEN_AVL_LT_DOUBLE_VLMAX: "VLMAX"
   # Same bits as sail.json medeleg.delegatable_bits (0xf0b7f7). With H: bit 10 (ecall from VS) and 20-23
   # (guest page faults) are delegatable too, as on k3-uart-hypervisor #5 (megrez-hypervisor-sail015 config).
   # Bit 3 (breakpoint) IS delegatable on the K3 (SpacemiT config 2026-11-20; ACT setup sets it and the K3 keeps it),

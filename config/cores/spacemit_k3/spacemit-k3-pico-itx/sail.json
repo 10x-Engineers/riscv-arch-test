@@ -468,7 +468,8 @@
         "illegal_vtype": "IllegalVtype_SetVill",
         "vstart_out_of_bounds": "Vstart_Illegal"
       },
-      "vl_use_ceil": true,
+      // vl = VLMAX for VLMAX < AVL < 2*VLMAX, as measured (K3-run-2026-12-14 baseline #23).
+      "vl_use_ceil": false,
       "max_index_eew_exp": 6,
       "vstart": {
         "zero_required": {

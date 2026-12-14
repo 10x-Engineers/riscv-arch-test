@@ -1740,7 +1740,13 @@
   // medeleg[22] = 1: delegate virtual instruction
   // medeleg[23] = 1: delegate store guest-page fault
   // higher bits are reserved or custom
+#ifdef UDB_SDTRIG_BREAKPOINT_REENTRANCY_USE_TCONTROL
+  // Local debug fix (not for certification results): with tcontrol reentrancy UDB and Sail hard-wire
+  // medeleg[3] to 0, so leave it 0 on the board too. Draft ACT issue: medeleg[3] with Use_tcontrol.
+  li t0, 0x0FCB5F7
+#else
   li t0, 0x0FCB5FF
+#endif
   csrw medeleg, t0
 
   // Delegate supervisor interrupts to S-mode. Do not delege M-mode interrupts.

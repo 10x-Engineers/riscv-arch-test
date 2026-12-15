@@ -110,10 +110,10 @@ implemented_extensions:
   - { name: Sdtrig,       version: "= 1.0.0" }
   # AIA and indirect CSR access: siselect, stopi, hvien and vstopi exist on the K3 (k3-uart-weekly #6,
   # H_vucsr-00/02/04/05: VU-mode reads raise virtual-instruction, not illegal-instruction)
+  # Not Smcsrind/Sscsrind: the K3 has only the AIA indirect window (miselect 0x00-0xFF, siselect/vsiselect
+  # 0x000-0x1FF, mireg/sireg/vsireg; no *ireg2-6) and the device tree lists smaia/ssaia only (probe 13, #280).
   - { name: Smaia,        version: "= 1.0.0" }
   - { name: Ssaia,        version: "= 1.0.0" }
-  - { name: Smcsrind,     version: "= 1.0.0" }
-  - { name: Sscsrind,     version: "= 1.0.0" }
   - { name: Zicclsm,      version: "= 1.0.0" }  # 20/20 pass (k3-act-loop #6)
   - { name: Zic64b,       version: "= 1.0.0" }  # 1/1 pass (k3-act-loop #6); cache block 64 B
   - { name: Ziccrse,      version: "= 1.0.0" }  # 1/1 pass (k3-act-loop #6)
@@ -185,7 +185,8 @@ params:
   # sdtrig_probe v2 (single-ELF #192): mstateen0 and hstateen0 both read 0xde00000000000000 after
   # writing all ones: SE0, ENVCFG, CSRIND, AIA, IMSIC and CONTEXT are writable (k3-uart-weekly #6:
   # Smstateen-01/02)
-  MSTATEEN_CSRIND_TYPE: rw
+  # No MSTATEEN_CSRIND_TYPE / HSTATEEN_CSRIND_TYPE: UDB defines them only with Sscsrind. On the K3 bit 60 is
+  # writable as the AIA CSRIND bit (riscv-aia CSRs.adoc), which UDB cannot express yet.
   MSTATEEN_AIA_TYPE: rw
   MSTATEEN_IMSIC_TYPE: rw
   MSTATEEN_CONTEXT_TYPE: rw
@@ -703,7 +704,6 @@ params:
       false,
     ]
   HSTATEEN_ENVCFG_TYPE: rw       # sdtrig_probe v2: hstateen0 bit 62 writable
-  HSTATEEN_CSRIND_TYPE: rw       # as the MSTATEEN_*_TYPE above (k3-uart-weekly #6, Smstateen-01)
   HSTATEEN_AIA_TYPE: rw
   HSTATEEN_IMSIC_TYPE: rw
   HSTATEEN_CONTEXT_TYPE: rw      # sdtrig_probe v2: hstateen0 bit 57 writable

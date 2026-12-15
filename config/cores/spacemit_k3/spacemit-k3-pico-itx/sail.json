@@ -909,11 +909,10 @@
     "Shlcofideleg": { "supported": false },
     "Smcdeleg": { "supported": false },
     "Ssccfg": { "supported": false },
-    // Smcsrind/Sscsrind are in the device tree (used by AIA, which Sail does not model).
-    // Writing all ones reads back miselect 0xff, siselect and vsiselect 0x1ff (probe 12, riscv-uart-single-elf #279). The spec says
-    // they support 0..0xFFF at a minimum, and Sail requires at least 12 bits, so 12 is set here; whether the
-    // K3 holds 0xFFF itself is not measured yet (all ones is not a legal value, so its read-back proves little).
-    "Smcsrind": { "supported": true, "miselectlen": 12 },
-    "Sscsrind": { "supported": true, "siselectlen": 12 }
+    // The K3 does not implement Smcsrind/Sscsrind: it has only the AIA indirect window (miselect 0x00-0xFF,
+    // siselect/vsiselect 0x000-0x1FF, no *ireg2-6; probe 13, single-ELF #280) and the device tree lists smaia/ssaia
+    // only. Sail does not model AIA (sail-riscv #1134); ACT skips the AIA CSRs it cannot check (riscv-arch-test #3457).
+    "Smcsrind": { "supported": false, "miselectlen": 12 },
+    "Sscsrind": { "supported": false, "siselectlen": 12 }
   }
 }

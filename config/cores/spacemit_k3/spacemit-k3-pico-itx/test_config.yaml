@@ -11,54 +11,42 @@ final_elf_discard_locals: true
 final_elf_signature_dump_bytes: 64
 # boards/main is the baseline: every selected test runs. Debug-loop branches add include_tests, exclude_tests
 # and exclude_cases_file (exclude_cases.tsv is kept here for them; it is not read on this branch).
-# K3-run-2026-12-14 loop 2 (debug loop): the 46 loop 1 failures that can still be narrowed (the 12 Sdtrig
-# load/store/chain/match tests stay out: their exclusions leave the trigger armed; cause known, counted as Fail).
-# Every exclusion names its failure group in exclude_cases.tsv; only groups with a root cause are excluded.
+# K3-run-2026-12-14 D4/D5 check (debug loop): Smcsrind/Sscsrind removed from the config (the K3 is AIA-only) and
+# act4 PRs #3456 and #3457 cherry-picked. The suites that touch AIA/indirect CSRs and stateen bit 60, with the D4/D5
+# exclusions removed (other root-cause exclusions kept).
 exclude_cases_file: exclude_cases.tsv
 include_tests:
+  - H_vucsr-00
+  - H_vucsr-01
+  - H_vucsr-02
+  - H_vucsr-03
+  - H_vucsr-04
+  - H_vucsr-05
+  - H_vucsr_ro-00
+  - H_vucsr_write-00
   - Interrupts_SgeiSm_trigger-00
   - Interrupts_Sgei_hs-00
   - Interrupts_Sgei_trigger-00
-  - Sdtrig_S_breakpoint_delegate-00
-  - Sdtrig_S_etrigger_s-00
-  - Sdtrig_S_mcontrol6_execute_adr-00
-  - Sdtrig_S_mcontrol6_execute_adr_size-00
-  - Sdtrig_S_textra_asid-00
-  - Sdtrig_Sm_etrigger_cross_priv_s-00
-  - Sdtrig_Sm_etrigger_cross_priv_u-00
-  - Sdtrig_Sm_itrigger-00
-  - Sdtrig_Sm_mcontrol6_execute_adr-00
-  - Sdtrig_Sm_mcontrol6_execute_adr_size-00
-  - Sdtrig_Sm_textra_asid-00
-  - Sdtrig_U_breakpoint_delegate-00
-  - Sdtrig_U_mcontrol6_execute_adr-00
-  - Sdtrig_U_mcontrol6_execute_adr_size-00
   - Sm_mcsr_access-00
-  - Sm_mcsr_cntr-00
   - Sm_mcsr_walk-00
-  - Smnpm_SSm-00
-  - Smnpm_S_bare_pmm00_edgecases-00
-  - Smnpm_S_bare_pmm10_edgecases-00
-  - Smnpm_S_sv39_pmm00_sweep_hightags-00
-  - Smnpm_S_sv39_pmm00_sweep_lowtags-00
-  - Smnpm_S_sv39_pmm10_edgecases-00
-  - Smnpm_S_sv39_pmm10_sweep_hightags-00
-  - Smnpm_S_sv39_pmm10_sweep_lowtags-00
+  - Sm_mcsr_walk-01
+  - Sm_mcsr_walk-02
+  - Sm_mcsr_walk-03
+  - Sm_mcsr_walk-04
+  - Sm_mcsr_walk-05
+  - Sm_mcsr_walk-06
+  - Sm_mcsr_walk-07
+  - Sm_mcsr_walk-08
+  - Sm_mcsr_walk-09
+  - Sm_mcsr_walk-10
+  - Sm_mcsr_walk-11
   - Smstateen-00
-  - Ssnpm_H_bare_bare-00
-  - Ssnpm_H_pmm00_guest-00
-  - Ssnpm_H_pmm00_vs_masking-00
-  - Ssnpm_H_pmm00_vu_masking-00
-  - Ssnpm_H_pmm10_guest-00
-  - Ssnpm_H_pmm10_vs_masking-00
-  - Ssnpm_H_pmm10_vu_masking-00
-  - Ssnpm_Sm-00
-  - Ssnpm_bare_pmm00_edgecases-00
-  - Ssnpm_bare_pmm10_edgecases-00
-  - Ssnpm_sv39_pmm00_sweep_hightags-00
-  - Ssnpm_sv39_pmm00_sweep_lowtags-00
-  - Ssnpm_sv39_pmm10_sweep_hightags-00
-  - Ssnpm_sv39_pmm10_sweep_lowtags-00
+  - Smstateen-01
+  - Smstateen-02
+  - Smstateen-03
+  - Smstateen-04
+  - Ssstateen-00
+  - Ssstateen-01
   - Ssstateen-02
-  - Sstc_HSm_vstip-00
-  - Sstc_H_vstip-00
+  - Ssstateen-03
+  - Ssstateen-04

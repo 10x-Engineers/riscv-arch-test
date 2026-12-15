@@ -68,11 +68,6 @@ Exceptions_Sm_medeleg_u-00	\w+_cp_medeleg_msu_ebreak_mdlg_0x[0-9a-f]*[89a-f]_mod
 H_VF_VU-00	\w+_cp_vectorfp_vsstatus_fs_state_affecting_csr_\w+	[B] vsstatus.FS not set Dirty by vector FP op; confirmed k3-uart-weekly #23
 H_hcsr_access-00	\w+_cp_hcsr_access_hedeleg_p113_writable	[B] hedeleg 18/19 read-only zero; confirmed k3-uart-weekly #23
 H_hcsr_imm-00	\w+_cp_hcsr_imm_vstimecmp_csrr[sc]i[05]	[D] vstimecmp read before written (ACT test); confirmed k3-uart-weekly #23
-H_vucsr-00	H_vucsr_cg_cp_csr_insufficient_priv_(15c|25c|60[89]|64[67]|db0|eb0)	[D] AIA CSRs from VU (Sail has no AIA); confirmed k3-uart-weekly #23
-H_vucsr-00	H_vucsr_cg_cp_csr_insufficient_priv_[12]5[235-7]	[E] sireg2-6 from VU illegal (Sscsrind may be absent; probe pending); confirmed k3-uart-weekly #23
-H_vucsr-01	H_vucsr_cg_cp_csr_insufficient_priv_(15c|25c|60[89]|64[67]|db0|eb0)	[D] AIA CSRs from VU (Sail has no AIA); confirmed k3-uart-weekly #23
-H_vucsr-02	H_vucsr_cg_cp_csr_insufficient_priv_(15c|25c|60[89]|64[67]|db0|eb0)	[D] AIA CSRs from VU (Sail has no AIA); confirmed k3-uart-weekly #23
-H_vucsr-04	H_vucsr_cg_cp_csr_insufficient_priv_(15c|25c|60[89]|64[67]|db0|eb0)	[D] AIA CSRs from VU (Sail has no AIA); confirmed k3-uart-weekly #23
 PMP_SvZicbo_sv39_pmp_on_pte_zicbom_Smode-00	\w+_cp_PTE_PMP_rw_unset_cbo_[su]_test\d+_cbo_\w+	[C] mtinst transformed on PTE-walk fault (probe pending); confirmed k3-uart-weekly #23
 PMP_SvZicbo_sv39_pmp_on_pte_zicbom_Umode-00	\w+_cp_PTE_PMP_rw_unset_cbo_[su]_test\d+_cbo_\w+	[C] mtinst transformed on PTE-walk fault (probe pending); confirmed k3-uart-weekly #23
 PMP_SvZicbo_sv39_pmp_on_pte_zicboz_Smode-00	\w+_cp_PTE_PMP_rw_unset_cbo_[su]_test\d+_cbo_\w+	[C] mtinst transformed on PTE-walk fault (probe pending); confirmed k3-uart-weekly #23
@@ -227,8 +222,6 @@ Smnpm_S_sv39_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[
 Smnpm_S_sv39_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Smnpm_S_sv39_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-z0-9]+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Smnpm_S_sv39_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
-Smstateen-00	\w+_csrind_\w+_v?siselect_\w+	[D5] K3 has AIA select registers only, not Smcsrind/Sscsrind (probe 13 #280); confirmed k3-uart-weekly #23
-Smstateen-00	\w+_csrind_\w+_v?siselect_csrrw1	[D] siselect all-ones 0x1ff vs Sail 0xfff (probe pending); confirmed k3-uart-weekly #23
 Sscofpmf_Sm_mcounteren_all_ones-00	\w+_cp_scountovf_mcounteren_\w+_m_\w+	[B] scountovf in M masked by mcounteren; confirmed k3-uart-weekly #23
 Sscofpmf_Sm_mcounteren_checker_even-00	\w+_cp_scountovf_mcounteren_\w+_m_\w+	[B] scountovf in M masked by mcounteren; confirmed k3-uart-weekly #23
 Sscofpmf_Sm_mcounteren_checker_odd-00	\w+_cp_scountovf_mcounteren_\w+_m_\w+	[B] scountovf in M masked by mcounteren; confirmed k3-uart-weekly #23
@@ -266,8 +259,6 @@ Ssnpm_sv39_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-
 Ssnpm_sv39_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_sv39_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_v[a-z0-9]+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_sv39_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_sv39_\w+_vle\d+_v	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
-Ssstateen-02	\w+_csrind_\w+_v?siselect_\w+	[D5] K3 has AIA select registers only, not Smcsrind/Sscsrind (probe 13 #280); confirmed k3-uart-weekly #23
-Ssstateen-02	\w+_csrind_\w+_v?siselect_csrrw1	[D] siselect all-ones 0x1ff vs Sail 0xfff (probe pending); confirmed k3-uart-weekly #23
 Sstc_HSm_vstip-00	\w+_cp_hvip_vstip_pending_\w+	[B] hvip.VSTIP dropped with STCE=1; confirmed k3-uart-weekly #23
 Sstc_HSm_vstip-00	\w+_vstip_mstce1_hstce1_hvip1\w*	[B] hvip.VSTIP dropped with STCE=1; confirmed k3-uart-weekly #23
 Sstc_H_vstip-00	\w+_cp_hvip_vstip_pending_\w+	[B] hvip.VSTIP dropped with STCE=1; confirmed k3-uart-weekly #23

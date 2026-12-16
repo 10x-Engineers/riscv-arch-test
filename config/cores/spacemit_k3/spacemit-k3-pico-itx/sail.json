@@ -863,11 +863,13 @@
       },
       // Per-bit masks. mstateen0 and hstateen0 read 0xde00000000000000 after writing all ones (sdtrig_probe v2):
       // SE0, ENVCFG, CSRIND, AIA, IMSIC and CONTEXT writable (Sail has no AIA/IMSIC bits).
-      "mstateen0": {"SE0": "CSRBit_Writable", "ENVCFG": "CSRBit_Writable", "CSRIND": "CSRBit_Writable", "CONTEXT": "CSRBit_Writable", "P1P13": "CSRBit_ReadOnlyZero", "SRMCFG": "CSRBit_ReadOnlyZero", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
+      // CSRIND (bit 60) is writable on the K3 as the AIA bit, but Sail ties it to Sscsrind (not on the K3) and
+      // rejects it otherwise; ACT does not walk bits 58-60 on AIA harts (StateenCommon.py), so ROZ here only.
+      "mstateen0": {"SE0": "CSRBit_Writable", "ENVCFG": "CSRBit_Writable", "CSRIND": "CSRBit_ReadOnlyZero", "CONTEXT": "CSRBit_Writable", "P1P13": "CSRBit_ReadOnlyZero", "SRMCFG": "CSRBit_ReadOnlyZero", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
       "mstateen1": {"SE1": "CSRBit_Writable"},
       "mstateen2": {"SE2": "CSRBit_Writable"},
       "mstateen3": {"SE3": "CSRBit_Writable"},
-      "hstateen0": {"ENVCFG": "CSRBit_Writable", "CSRIND": "CSRBit_Writable", "CONTEXT": "CSRBit_Writable", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
+      "hstateen0": {"ENVCFG": "CSRBit_Writable", "CSRIND": "CSRBit_ReadOnlyZero", "CONTEXT": "CSRBit_Writable", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
       "sstateen0": {"FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"}
     },
     "Ssqosid": {

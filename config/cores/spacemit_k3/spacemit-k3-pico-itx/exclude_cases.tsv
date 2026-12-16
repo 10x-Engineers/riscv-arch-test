@@ -85,8 +85,6 @@ Sdtrig_S_breakpoint_delegate-00	\w+_cp_mcontrol6_delegate_\w+	[A+B] delegated br
 Sdtrig_S_breakpoint_delegate-00	\w+_cp_\w+_delegate_[su]_trig_num_\d+_\w+_delegate_1	[A] breakpoint delegated with medeleg[3]=1 (K3 keeps it, UDB/Sail force 0); confirmed k3-uart-weekly #23
 Sdtrig_S_cache_zicbom-00	\w+_cp_cache_zicbom_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_(clean|flush|inval)	[B] trigger does not match cbo; confirmed k3-uart-weekly #23
 Sdtrig_S_cache_zicboz-00	\w+_cp_cache_zicboz_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_zero	[B] trigger does not match cbo.zero; confirmed k3-uart-weekly #23
-Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_other_trig_num_3_\w+_raise_ill	[D] illegal-instruction etrigger case emulated through M (ACT PR #3259); confirmed k3-uart-weekly #23
-Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_[su]_trig_num_3_code_ill_priv1_raise_ill	[D] etrigger via M emulation (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_S_icount_instr-00	\w+_cp_icount_hardwired_trig_num_3	[B] icount counts its arming write; confirmed k3-uart-weekly #23
 Sdtrig_S_icount_trap-00	\w+_cp_icount_trap_trig_num_3_priv_1	[B] icount counts its arming write; confirmed k3-uart-weekly #23
 Sdtrig_S_lrsc_addr-00	\w+_cp_lrsc_addr_trig_num_\d+_td2_scratch_(lr_[wd]_perm_001|sc_[wd]_perm_010)	[B] trigger does not match lr/sc; confirmed k3-uart-weekly #23
@@ -123,9 +121,7 @@ Sdtrig_Sm_amo_amoswap-00	\w+_cp_amo_trig_num_\d+_td2_scratch_amo[a-z]+_[wd]_perm
 Sdtrig_Sm_amo_amoxor-00	\w+_cp_amo_trig_num_\d+_td2_scratch_amo[a-z]+_[wd]_perm_0(01|10)	[B] load/store trigger does not match AMO; confirmed k3-uart-weekly #23
 Sdtrig_Sm_cache_zicbom-00	\w+_cp_cache_zicbom_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_(clean|flush|inval)	[B] trigger does not match cbo; confirmed k3-uart-weekly #23
 Sdtrig_Sm_cache_zicboz-00	\w+_cp_cache_zicboz_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_zero	[B] trigger does not match cbo.zero; confirmed k3-uart-weekly #23
-Sdtrig_Sm_etrigger_cross_priv_s-00	\w+_cp_etrigger_[su]_other_trig_num_3_\w+_raise_ill	[D] illegal-instruction etrigger case emulated through M (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_Sm_etrigger_cross_priv_s-00	\w+_cp_etrigger_[su]_trig_num_3_[su]_code_\w+_priv1_medeleg0_raise_\w+	[B] etrigger fires inside M handler; confirmed k3-uart-weekly #23
-Sdtrig_Sm_etrigger_cross_priv_u-00	\w+_cp_etrigger_[su]_other_trig_num_3_\w+_raise_ill	[D] illegal-instruction etrigger case emulated through M (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_Sm_etrigger_cross_priv_u-00	\w+_cp_etrigger_[su]_trig_num_3_[su]_code_\w+_priv1_medeleg0_raise_\w+	[B] etrigger fires inside M handler; confirmed k3-uart-weekly #23
 Sdtrig_Sm_icount_instr-00	\w+_cp_icount_hardwired_trig_num_3	[B] icount counts its arming write; confirmed k3-uart-weekly #23
 Sdtrig_Sm_icount_trap-00	\w+_cp_icount_trap_trig_num_3_priv_1	[B] icount counts its arming write; confirmed k3-uart-weekly #23
@@ -168,7 +164,6 @@ Sdtrig_U_breakpoint_delegate-00	\w+_cp_mcontrol6_delegate_\w+	[A+B] delegated br
 Sdtrig_U_breakpoint_delegate-00	\w+_cp_\w+_delegate_[su]_trig_num_\d+_\w+_delegate_1	[A] breakpoint delegated with medeleg[3]=1 (K3 keeps it, UDB/Sail force 0); confirmed k3-uart-weekly #23
 Sdtrig_U_cache_zicbom-00	\w+_cp_cache_zicbom_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_(clean|flush|inval)	[B] trigger does not match cbo; confirmed k3-uart-weekly #23
 Sdtrig_U_cache_zicboz-00	\w+_cp_cache_zicboz_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_zero	[B] trigger does not match cbo.zero; confirmed k3-uart-weekly #23
-Sdtrig_U_etrigger_u-00	\w+_cp_etrigger_[su]_trig_num_3_code_ill_priv1_raise_ill	[D] etrigger via M emulation (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_U_icount_instr-00	\w+_cp_icount_hardwired_trig_num_3	[B] icount counts its arming write; confirmed k3-uart-weekly #23
 Sdtrig_U_icount_trap-00	\w+_cp_icount_trap_trig_num_3_priv_1	[B] icount counts its arming write; confirmed k3-uart-weekly #23
 Sdtrig_U_itrigger-00	\w+_cp_itrigger_u_trig_num_3_\w+	[B] itrigger.u never fires; confirmed k3-uart-weekly #23

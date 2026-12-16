@@ -11,42 +11,12 @@ final_elf_discard_locals: true
 final_elf_signature_dump_bytes: 64
 # boards/main is the baseline: every selected test runs. Debug-loop branches add include_tests, exclude_tests
 # and exclude_cases_file (exclude_cases.tsv is kept here for them; it is not read on this branch).
-# K3-run-2026-12-14 D4/D5 check (debug loop): Smcsrind/Sscsrind removed from the config (the K3 is AIA-only) and
-# act4 PRs #3456 and #3457 cherry-picked. The suites that touch AIA/indirect CSRs and stateen bit 60, with the D4/D5
-# exclusions removed (other root-cause exclusions kept).
+# K3-run-2026-12-14 D6 check (debug loop): the etrigger tests with the "#3259 illegal instruction through M"
+# exclusions removed (the K3 has no M-mode emulation route, so that cause cannot apply). Other exclusions kept.
 exclude_cases_file: exclude_cases.tsv
 include_tests:
-  - H_vucsr-00
-  - H_vucsr-01
-  - H_vucsr-02
-  - H_vucsr-03
-  - H_vucsr-04
-  - H_vucsr-05
-  - H_vucsr_ro-00
-  - H_vucsr_write-00
-  - Interrupts_SgeiSm_trigger-00
-  - Interrupts_Sgei_hs-00
-  - Interrupts_Sgei_trigger-00
-  - Sm_mcsr_access-00
-  - Sm_mcsr_walk-00
-  - Sm_mcsr_walk-01
-  - Sm_mcsr_walk-02
-  - Sm_mcsr_walk-03
-  - Sm_mcsr_walk-04
-  - Sm_mcsr_walk-05
-  - Sm_mcsr_walk-06
-  - Sm_mcsr_walk-07
-  - Sm_mcsr_walk-08
-  - Sm_mcsr_walk-09
-  - Sm_mcsr_walk-10
-  - Sm_mcsr_walk-11
-  - Smstateen-00
-  - Smstateen-01
-  - Smstateen-02
-  - Smstateen-03
-  - Smstateen-04
-  - Ssstateen-00
-  - Ssstateen-01
-  - Ssstateen-02
-  - Ssstateen-03
-  - Ssstateen-04
+  - Sdtrig_S_etrigger_s-00
+  - Sdtrig_U_etrigger_u-00
+  - Sdtrig_Sm_etrigger_cross_priv_s-00
+  - Sdtrig_Sm_etrigger_cross_priv_u-00
+  - Sdtrig_Sm_etrigger_m-00

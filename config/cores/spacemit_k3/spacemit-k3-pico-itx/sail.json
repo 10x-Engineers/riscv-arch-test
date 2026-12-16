@@ -2,6 +2,9 @@
   "base": {
     "xlen": 64,
     "E": false,
+    // Sail 0.17.1 options (2026-12-16): values reproduce Sail 0.16 behaviour.
+    "misa": { "implemented": true, "has_non_standard_extensions": false },
+    "envcfg": { "menvcfg_legal_cbie": "CBIE_AllowFlushAndInval", "senvcfg_legal_cbie": "CBIE_AllowFlushAndInval", "henvcfg_legal_cbie": "CBIE_AllowFlushAndInval" },
     // Sail 0.15/0.16 (ACT act4 sync, 2026-10-22): HPM widths and the self-write increment keep
     // the Sail 0.14.1 behavior; mcountinhibit covers CY, IR and the writable HPM counters.
     "hpmcounter_width_bits": 64,
@@ -68,6 +71,7 @@
       }
     },
     "mideleg": {
+      "read_only_one_bits": { "len": "xlen", "value": "0x0" },
       "delegatable_bits": {
         "len": "xlen",
         "value": "0x0000_0000_0000_2222"
@@ -95,6 +99,7 @@
       "reserved_exceptions": false
     },
     "reserved_behavior": {
+      "illegal_privilege": "IllegalPriv_Lowest",
       "amocas_odd_register": "AMOCAS_Illegal",
       "fcsr_rm": "Fcsr_RM_Illegal",
       "pmpcfg_write_only": "PMP_ClearPermissions",
@@ -287,6 +292,7 @@
     // Zalrsc-sc.w/sc.d cp_custom_sc_addresses), so the set is wider than 8 bytes. Za64rs caps it
     // at 64 bytes; 64 (a cache block) is assumed, UNVERIFIED between 16 and 64.
     "reservation": {
+      "invalidate_on_xret": false,
       "reservation_set_size_exp": 6,
       "require_exact_reservation_addr": false,
       "invalidate_on_same_hart_store": false
@@ -327,84 +333,183 @@
     // trigger 3 is icount/itrigger/etrigger only, so all four types are enabled here; tests that read
     // tinfo or write an unsupported type to a trigger expect the Sail behaviour (Sail limitation).
     // Sail also has no legal-value lists for match/size/action (K3: match 0/1, size 0/1/2/3/5, action 0/2/3/4).
+    // Sail 0.17.1 (2026-12-16): per-trigger layout. Every trigger index supports every
+    // type, size, mode and access, as Sail 0.16 did.
     "Sdtrig": {
       "supported": true,
-      // `breakpoint_reentrancy` must be one of the below strings:
-      // . `Use_tcontrol`: use the `mte` and `mpte` bits in the `tcontrol` CSR (this also makes the `tcontrol` CSR available)
-      // . `Use_interrupt_enables`: use `mstatus.MIE` and the `SIE` bits in `sstatus` and `vsstatus`
-      // . `No_reentrancy_support`: no specific support for reentrancy
-      // Note: `Use_tcontrol` hardwires medeleg[3] to 0, which breaks the
-      // `sbreak` test in `riscv-tests`.
+      "num_triggers": 4,
       // K3: tcontrol (sdtrig_probe v5, single-ELF #196).
       "breakpoint_reentrancy": "Use_tcontrol",
-      "etrigger": {
-        "supported": true,
-        // A bit set to 1 in this value specifies that the
-        // corresponding exception is supported by the trigger.
-        // Triggers for reserved exceptions are not supported.  This
-        // value is ignored when `etrigger` is not supported.
-        "supported_exceptions": { "len": "xlen", "value": "0xf0bffe" }
+      "tcontrol": {
+        "supported": true
       },
-      "hcontext": { "supported": true },
-      // Triggers
-      "icount": {
-        "supported": true,
-        "count_hardwired_one": true,
-        // Whether a `tdata1` write to an `icount` trigger with
-        // `count`=1 also makes it pending when that write's instruction
-        // matches the trigger.
-        "self_write_sets_pending": true
+      "mcontext": {
+        "supported": true
       },
-      "itrigger": {
+      "hcontext": {
         "supported": true,
-        // A bit set to 1 in this value specifies that the
-        // corresponding interrupt is supported by the trigger.
-        // Triggers for reserved interrupts are not supported.  This
-        // value is ignored when `itrigger` is not supported.
-        "supported_interrupts": { "len": "xlen", "value": "0x80800803eee" }
+        "width": 14
       },
+      "scontext": {
+        "supported": true,
+        "width": 32
+      },
+      "triggers": [
+        {
+          "mcontrol6": {
+            "maskmax6": 8,
+            "address_select_matches_all_addresses": true,
+            "supported_address_access_sizes": {
+              "bits8": true,
+              "bits16": true,
+              "bits32": true,
+              "bits48": true,
+              "bits64": true,
+              "bits128": false
+            },
+            "supported_data_access_sizes": {
+              "bits8": true,
+              "bits16": true,
+              "bits32": true,
+              "bits48": true,
+              "bits64": true
+            },
+            "allowed_modes": {
+              "m": true,
+              "s": true,
+              "u": true,
+              "vs": true,
+              "vu": true
+            },
+            "allowed_accesses": "Allow_All",
+            "allow_chain": true,
+            "textra_cfg": {
+              "Some": {
+                "mhselect": {
+                  "mcontext_match": true,
+                  "vmid_match": true
+                },
+                "sselect": {
+                  "scontext_match": true,
+                  "asid_match": true
+                }
+              }
+            },
+            "tselects": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "icount": {
+            "count_is_hardwired_one": true,
+            "self_write_sets_pending": true,
+            "allowed_modes": {
+              "m": true,
+              "s": true,
+              "u": true,
+              "vs": true,
+              "vu": true
+            },
+            "textra_cfg": {
+              "Some": {
+                "mhselect": {
+                  "mcontext_match": true,
+                  "vmid_match": true
+                },
+                "sselect": {
+                  "scontext_match": true,
+                  "asid_match": true
+                }
+              }
+            },
+            "tselects": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "itrigger": {
+            "supported_interrupts": {
+              "len": "xlen",
+              "value": "0x80800803eee"
+            },
+            "allowed_modes": {
+              "m": true,
+              "s": true,
+              "u": true,
+              "vs": true,
+              "vu": true
+            },
+            "textra_cfg": {
+              "Some": {
+                "mhselect": {
+                  "mcontext_match": true,
+                  "vmid_match": true
+                },
+                "sselect": {
+                  "scontext_match": true,
+                  "asid_match": true
+                }
+              }
+            },
+            "tselects": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "etrigger": {
+            "supported_exceptions": {
+              "len": "xlen",
+              "value": "0xf0bffe"
+            },
+            "allowed_modes": {
+              "m": true,
+              "s": true,
+              "u": true,
+              "vs": true,
+              "vu": true
+            },
+            "textra_cfg": {
+              "Some": {
+                "mhselect": {
+                  "mcontext_match": true,
+                  "vmid_match": true
+                },
+                "sselect": {
+                  "scontext_match": true,
+                  "asid_match": true
+                }
+              }
+            },
+            "tselects": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        }
+      ],
       "mcontrol6": {
-        "supported": true,
-        // If `mcontrol6` is supported, this value needs to be in the range
-        // 0 < `maskmax6` < XLEN.
-        "maskmax6": 8,
-        // Whether an address selection matches all the accessed addresses.
-        // If set to `false`, it matches only the lowest address.
-        "address_select_matches_all_addresses": true,
-        // Maximum length of a chain. This cannot exceed the number of
-        // triggers.  A value of 0 implies chains are not supported.
         "max_chain_length": 2
       },
       "textra": {
-        // Which context matches are supported. Writes of unsupported
-        // `mhselect` and `sselect` values are legalized to 0 (ignore).
-        "mhselect": {
-          // Values 1, 4 and 5, match on `mcontext`. Requires the
-          // `mcontext` CSR. Values 1 and 5 also require H.
-          "mcontext_match": true,
-          // Values 2 and 6, match on the VMID in `hgatp`. Requires H.
-          "vmid_match": true
-        },
-        "sselect": {
-          // Value 1, match on `scontext`. Requires S and the `scontext`
-          // CSR.
-          "scontext_match": true,
-          // Value 2, match on the ASID in `satp` or `vsatp`. Requires S.
-          "asid_match": true
-        },
-        // The number of implemented `mhvalue` and `svalue` bits. Bits
-        // above these are read only zero. At most 6 and 16 on RV32,
-        // 13 and 32 on RV64.
+        "supported": true,
         "mhvalue_len": 13,
-        "svalue_len": 32   // K3 has 34 writable svalue bits (35:2); Sail 0.16 allows at most 32
-      },
-      // CSRs
-      "mcontext": { "supported": true },
-      // The number of supported triggers.  This has to be
-      // non-negative, and greater than 0 if Sdtrig is supported.
-      // The model does not support more than 16 triggers.
-      "num_triggers": 4,
-      "scontext": { "supported": true }
+        // K3 has 34 writable svalue bits (35:2); Sail allows at most 32.
+        "svalue_len": 32
+      }
     },
     "Smdbltrp": { "supported": false },
     "Ssdbltrp": { "supported": false },
@@ -470,6 +575,7 @@
     // H: measured with the CSR probe with misa.H set (runner repo observation.md, "Hypervisor
     // CSRs"): misa.H writable, GEILEN 7 (hgeie 0xfe), hgatp Sv39x4 only, Sv39 only.
     "H": {
+      "hedeleg_zero_writable": true,
       "mutable_misa": true,
       "implicit_vs_pte_access_sets_gstage_d": false,
       // The K3 writes the transformed trapping instruction to mtinst/htinst (e.g. 0x00e02023 for
@@ -827,11 +933,12 @@
       },
       // Sail 0.16 per-bit masks. SE0 writable for Ssstateen (revision 2, as upstream sail-RVA23S64).
       // ENVCFG writable for Smstateen; CONTEXT writable in mstateen0 and hstateen0 (sdtrig_probe v2).
-      "mstateen0": {"SE0": "CSRBit_Writable", "ENVCFG": "CSRBit_Writable", "CONTEXT": "CSRBit_Writable", "P1P13": "CSRBit_ReadOnlyZero", "SRMCFG": "CSRBit_ReadOnlyZero", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
+      // CSRIND writable in mstateen0 and hstateen0 (sdtrig_probe v2: both read 0xde00000000000000).
+      "mstateen0": {"CSRIND": "CSRBit_Writable", "SE0": "CSRBit_Writable", "ENVCFG": "CSRBit_Writable", "CONTEXT": "CSRBit_Writable", "P1P13": "CSRBit_ReadOnlyZero", "SRMCFG": "CSRBit_ReadOnlyZero", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
       "mstateen1": {"SE1": "CSRBit_Writable"},
       "mstateen2": {"SE2": "CSRBit_Writable"},
       "mstateen3": {"SE3": "CSRBit_Writable"},
-      "hstateen0": {"ENVCFG": "CSRBit_Writable", "CONTEXT": "CSRBit_Writable", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
+      "hstateen0": {"CSRIND": "CSRBit_Writable", "ENVCFG": "CSRBit_Writable", "CONTEXT": "CSRBit_Writable", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
       "sstateen0": {"FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"}
     },
     "Ssqosid": {
@@ -839,7 +946,16 @@
       "rcid_length": 1,
       "mcid_length": 1
     },
+    "Shlcofideleg": { "supported": false },
+    "Smcdeleg": { "supported": false },
+    "Ssccfg": { "supported": false },
+    // Smcsrind/Sscsrind: declared in the K3 UDB yaml (siselect exists, k3-uart-weekly #6);
+    // select width 12 UNVERIFIED.
+    "Smcsrind": { "supported": true, "miselectlen": 12 },
+    "Sscsrind": { "supported": true, "siselectlen": 12 },
     "Svpbmt": {
+      "nc_overrides": { "None": null },
+      "io_overrides": { "None": null },
       "supported": true
     },
     "Svvptc": {

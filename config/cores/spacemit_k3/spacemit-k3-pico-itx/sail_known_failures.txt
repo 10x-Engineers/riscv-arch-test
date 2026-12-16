@@ -1,0 +1,1 @@
+Shtvala-00  # upstream test: TRAP_SIGUPD_COUNT too small for the K3 config (Sail: "Trap signature overflow in sig mode"); 2026-12-16

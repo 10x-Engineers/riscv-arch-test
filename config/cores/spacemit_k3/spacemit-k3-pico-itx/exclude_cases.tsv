@@ -94,6 +94,7 @@ Sdtrig_S_cache_zicbom-00	\w+_cp_cache_zicbom_trig_num_\d+_td2_scratch_select_0_s
 Sdtrig_S_cache_zicboz-00	\w+_cp_cache_zicboz_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_zero	[B] trigger does not match cbo.zero; confirmed k3-uart-weekly #23
 Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_other_trig_num_3_\w+_raise_ill	[D] illegal-instruction etrigger case emulated through M (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_trig_num_3_code_spf_priv1_raise_spf	[B] etrigger fires inside the M handler (probe #249); loop 2 #25; confirmed k3-uart-weekly #23
+Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_trig_num_3_code_spf_priv0_raise_spf	[B] etrigger fires inside the M handler (probe #249); loop 3 #26; confirmed k3-uart-weekly #23
 Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_[su]_trig_num_3_code_ill_priv1_raise_ill	[D] etrigger via M emulation (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_S_icount_instr-00	\w+_cp_icount_hardwired_trig_num_3	[B] icount counts its arming write; confirmed k3-uart-weekly #23
 Sdtrig_S_icount_trap-00	\w+_cp_icount_trap_trig_num_3_priv_1	[B] icount counts its arming write; confirmed k3-uart-weekly #23
@@ -214,11 +215,13 @@ Smnpm_SSm-00	\w+_cp_pm_mprv_mpp_[su]_\w+_bare_\w+	[D2] PA bits above 40 dropped 
 Smnpm_SSm-00	\w+_cp_pm_mprv_mpp_s_mprv_mxr0_mseccfg00_menvcfg00_bare_mpps_up0001_lw	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm00_edgecases-00	\w+_cp_pmm_jalr_pmm(00|10)_bare_\w+	[D2] fetch drops PA bits above 40 (probe 13 #280); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm00_edgecases-00	\w+_cp_pmm_mxr_pmm(00|10)_bare_mxr_up(?!0000)[0-9A-F]{4}_(lw|sw)	[D2] PA bits above 40 dropped (alias); loop 2 #25; confirmed k3-uart-weekly #23
+Smnpm_S_bare_pmm00_edgecases-00	\w+_cp_pm_csr_software_access_\w+_csrw_[ms]epc	[B] xepc keeps bits 39:0 on CSR writes (probe 13 #280); loop 3 #26; confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm00_edgecases-00	\w+_cp_pmlen_misaligned_word_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm00_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm00_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm10_edgecases-00	\w+_cp_pmm_jalr_pmm(00|10)_bare_\w+	[D2] fetch drops PA bits above 40 (probe 13 #280); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm10_edgecases-00	\w+_cp_pmm_mxr_pmm(00|10)_bare_mxr_up(?!0000)[0-9A-F]{4}_(lw|sw)	[D2] PA bits above 40 dropped (alias); loop 2 #25; confirmed k3-uart-weekly #23
+Smnpm_S_bare_pmm10_edgecases-00	\w+_cp_pm_csr_software_access_\w+_csrw_[ms]epc	[B] xepc keeps bits 39:0 on CSR writes (probe 13 #280); loop 3 #26; confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm10_edgecases-00	\w+_cp_pmlen_misaligned_word_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm10_sweep_hightags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Smnpm_S_bare_pmm10_sweep_lowtags-00	\w+_cp_pmlen_masking_pmm(00|10)_bare_\w+	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
@@ -244,6 +247,7 @@ Ssnpm_H_bare_bare-00	\w+_cp_vu_pmm_bare_bare_pmm\d+_(ld|sd)_t(?!0000)[0-9a-f]{4}
 Ssnpm_H_bare_bare-00	\w+_cp_vs_pmm_bare_bare_pmm00_ld_t0002	[D] PA bits above 40 dropped (alias); confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_guest-00	\w+_cp_vu_pmm_paged_pair_vs_writer_pmm(00|10)_\w+	[B] sepc keeps bits 39:0; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_guest-00	\w+_cp_vu_pmm_writer_vs_vs_paged_pair_pmm(00|10)	[B] sepc keeps bits 39:0 (probe 13 #280); loop 2 #25; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm00_guest-00	\w+_cp_vu_pmm_bare_pair_vs_writer_pmm(00|10)_\w+	[B] sepc keeps bits 39:0 (probe 13 #280); loop 3 #26; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_guest-00	\w+_cp_vs_pmm_jalr_bare_pair_pmm(00|10)_\w+	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_vs_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_v[a-z0-9]+_v\w*	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_vs_masking-00	\w+_cp_v[su]_pmlen_masking_paged_pair_pmm(00|10)_v[a-z0-9]+_v_t\w+	[B] htinst = transformed vector load (paged pair); loop 2 #25; confirmed k3-uart-weekly #23
@@ -253,6 +257,7 @@ Ssnpm_H_pmm00_vu_masking-00	\w+_cp_v[su]_pmlen_masking_paged_pair_pmm(00|10)_v[a
 Ssnpm_H_pmm00_vu_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_vle\d+_v_t\w+	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_guest-00	\w+_cp_vu_pmm_paged_pair_vs_writer_pmm(00|10)_\w+	[B] sepc keeps bits 39:0; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_guest-00	\w+_cp_vu_pmm_writer_vs_vs_paged_pair_pmm(00|10)	[B] sepc keeps bits 39:0 (probe 13 #280); loop 2 #25; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm10_guest-00	\w+_cp_vu_pmm_bare_pair_vs_writer_pmm(00|10)_\w+	[B] sepc keeps bits 39:0 (probe 13 #280); loop 3 #26; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_guest-00	\w+_cp_vs_pmm_jalr_bare_pair_pmm(00|10)_\w+	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_vs_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_v[a-z0-9]+_v\w*	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_vs_masking-00	\w+_cp_v[su]_pmlen_masking_paged_pair_pmm(00|10)_v[a-z0-9]+_v_t\w+	[B] htinst = transformed vector load (paged pair); loop 2 #25; confirmed k3-uart-weekly #23

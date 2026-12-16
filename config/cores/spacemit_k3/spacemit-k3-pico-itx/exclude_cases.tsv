@@ -67,7 +67,6 @@ Exceptions_Sm_medeleg_s-00	\w+_cp_medeleg_msu_ebreak_mdlg_0x[0-9a-f]*[89a-f]_mod
 Exceptions_Sm_medeleg_u-00	\w+_cp_medeleg_msu_ebreak_mdlg_0x[0-9a-f]*[89a-f]_mode_[su]	[A] ebreak with medeleg[3] set: K3 delegates; confirmed k3-uart-weekly #23
 H_VF_VU-00	\w+_cp_vectorfp_vsstatus_fs_state_affecting_csr_\w+	[B] vsstatus.FS not set Dirty by vector FP op; confirmed k3-uart-weekly #23
 H_hcsr_access-00	\w+_cp_hcsr_access_hedeleg_p113_writable	[B] hedeleg 18/19 read-only zero; confirmed k3-uart-weekly #23
-H_hcsr_imm-00	\w+_cp_hcsr_imm_vstimecmp_csrr[sc]i[05]	[D] vstimecmp read before written (ACT test); confirmed k3-uart-weekly #23
 PMP_SvZicbo_sv39_pmp_on_pte_zicbom_Smode-00	\w+_cp_PTE_PMP_rw_unset_cbo_[su]_test\d+_cbo_\w+	[C] mtinst transformed on PTE-walk fault (probe pending); confirmed k3-uart-weekly #23
 PMP_SvZicbo_sv39_pmp_on_pte_zicbom_Umode-00	\w+_cp_PTE_PMP_rw_unset_cbo_[su]_test\d+_cbo_\w+	[C] mtinst transformed on PTE-walk fault (probe pending); confirmed k3-uart-weekly #23
 PMP_SvZicbo_sv39_pmp_on_pte_zicboz_Smode-00	\w+_cp_PTE_PMP_rw_unset_cbo_[su]_test\d+_cbo_\w+	[C] mtinst transformed on PTE-walk fault (probe pending); confirmed k3-uart-weekly #23

@@ -93,8 +93,7 @@ Sdtrig_S_breakpoint_delegate-00	\w+_cp_\w+_delegate_[su]_trig_num_\d+_\w+_delega
 Sdtrig_S_cache_zicbom-00	\w+_cp_cache_zicbom_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_(clean|flush|inval)	[B] trigger does not match cbo; confirmed k3-uart-weekly #23
 Sdtrig_S_cache_zicboz-00	\w+_cp_cache_zicboz_trig_num_\d+_td2_scratch_select_0_size_0_perm_010_cbo_zero	[B] trigger does not match cbo.zero; confirmed k3-uart-weekly #23
 Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_other_trig_num_3_\w+_raise_ill	[D] illegal-instruction etrigger case emulated through M (ACT PR #3259); confirmed k3-uart-weekly #23
-Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_trig_num_3_code_spf_priv1_raise_spf	[B] etrigger fires inside the M handler (probe #249); loop 2 #25; confirmed k3-uart-weekly #23
-Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_trig_num_3_code_spf_priv0_raise_spf	[B] etrigger fires inside the M handler (probe #249); loop 3 #26; confirmed k3-uart-weekly #23
+Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_trig_num_3_code_ecs_priv1_raise_ecs	[B] etrigger fires inside the M handler (probe #249): ecall from S is handled in M (medeleg[9]=0); case from Sail trace, loops 2-4; confirmed k3-uart-weekly #23
 Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_[su]_trig_num_3_code_ill_priv1_raise_ill	[D] etrigger via M emulation (ACT PR #3259); confirmed k3-uart-weekly #23
 Sdtrig_S_icount_instr-00	\w+_cp_icount_hardwired_trig_num_3	[B] icount counts its arming write; confirmed k3-uart-weekly #23
 Sdtrig_S_icount_trap-00	\w+_cp_icount_trap_trig_num_3_priv_1	[B] icount counts its arming write; confirmed k3-uart-weekly #23
@@ -248,6 +247,8 @@ Ssnpm_H_bare_bare-00	\w+_cp_vs_pmm_bare_bare_pmm00_ld_t0002	[D] PA bits above 40
 Ssnpm_H_pmm00_guest-00	\w+_cp_vu_pmm_paged_pair_vs_writer_pmm(00|10)_\w+	[B] sepc keeps bits 39:0; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_guest-00	\w+_cp_vu_pmm_writer_vs_vs_paged_pair_pmm(00|10)	[B] sepc keeps bits 39:0 (probe 13 #280); loop 2 #25; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_guest-00	\w+_cp_vu_pmm_bare_pair_vs_writer_pmm(00|10)_\w+	[B] sepc keeps bits 39:0 (probe 13 #280); loop 3 #26; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm00_guest-00	\w+_cp_vu_pmm_writer_vs_vs_bare_pair_pmm(00|10)	[B] sepc keeps bits 39:0 (probe 13 #280); loop 4 #28; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm00_guest-00	\w+_cp_v[su]_pmm_jalr_(bare|paged)_pair_pmm(00|10)_t(?!0000)[0-9a-f]{4}	[B] fetch from a tagged address: sepc keeps bits 39:0 (probe 13 #280); confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_guest-00	\w+_cp_vs_pmm_jalr_bare_pair_pmm(00|10)_\w+	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_vs_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_v[a-z0-9]+_v\w*	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm00_vs_masking-00	\w+_cp_v[su]_pmlen_masking_paged_pair_pmm(00|10)_v[a-z0-9]+_v_t\w+	[B] htinst = transformed vector load (paged pair); loop 2 #25; confirmed k3-uart-weekly #23
@@ -258,6 +259,8 @@ Ssnpm_H_pmm00_vu_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_vle\
 Ssnpm_H_pmm10_guest-00	\w+_cp_vu_pmm_paged_pair_vs_writer_pmm(00|10)_\w+	[B] sepc keeps bits 39:0; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_guest-00	\w+_cp_vu_pmm_writer_vs_vs_paged_pair_pmm(00|10)	[B] sepc keeps bits 39:0 (probe 13 #280); loop 2 #25; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_guest-00	\w+_cp_vu_pmm_bare_pair_vs_writer_pmm(00|10)_\w+	[B] sepc keeps bits 39:0 (probe 13 #280); loop 3 #26; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm10_guest-00	\w+_cp_vu_pmm_writer_vs_vs_bare_pair_pmm(00|10)	[B] sepc keeps bits 39:0 (probe 13 #280); loop 4 #28; confirmed k3-uart-weekly #23
+Ssnpm_H_pmm10_guest-00	\w+_cp_v[su]_pmm_jalr_(bare|paged)_pair_pmm(00|10)_t(?!0000)[0-9a-f]{4}	[B] fetch from a tagged address: sepc keeps bits 39:0 (probe 13 #280); confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_guest-00	\w+_cp_vs_pmm_jalr_bare_pair_pmm(00|10)_\w+	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_vs_masking-00	\w+_cp_v[su]_pmlen_masking_bare_pair_pmm(00|10)_v[a-z0-9]+_v\w*	[B] htinst = transformed vector load; confirmed k3-uart-weekly #23
 Ssnpm_H_pmm10_vs_masking-00	\w+_cp_v[su]_pmlen_masking_paged_pair_pmm(00|10)_v[a-z0-9]+_v_t\w+	[B] htinst = transformed vector load (paged pair); loop 2 #25; confirmed k3-uart-weekly #23

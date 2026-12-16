@@ -11,12 +11,11 @@ final_elf_discard_locals: true
 final_elf_signature_dump_bytes: 64
 # boards/main is the baseline: every selected test runs. Debug-loop branches add include_tests, exclude_tests
 # and exclude_cases_file (exclude_cases.tsv is kept here for them; it is not read on this branch).
-# K3-run-2026-12-14 loop 4 (debug loop): the 4 loop 3 failures that can still be narrowed (same root causes,
-# case names the loop 3 regexes missed). Every exclusion names its failure group in exclude_cases.tsv; only groups with a root
-# cause are excluded.
+# K3-run-2026-12-14 loop 5 (debug loop): the 3 loop 4 failures. More guest cases hit sepc 40 bits; the etrigger
+# case is the ecall from S handled in M (found from a Sail trace). Every exclusion names its failure group in
+# exclude_cases.tsv; only groups with a root cause are excluded.
 exclude_cases_file: exclude_cases.tsv
 include_tests:
-  - Smnpm_S_bare_pmm10_edgecases-00
   - Ssnpm_H_pmm00_guest-00
   - Ssnpm_H_pmm10_guest-00
   - Sdtrig_S_etrigger_s-00

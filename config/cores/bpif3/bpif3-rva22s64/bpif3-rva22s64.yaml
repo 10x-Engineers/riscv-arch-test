@@ -86,7 +86,9 @@ implemented_extensions:
   - { name: Ssu64xl,      version: "= 1.0.0" }
   # RVA22S64 mandatory; checked by its ACT suite on the board
   - { name: Ssccptr,      version: "= 1.0.0" }
-  - { name: Sstvala,      version: "= 1.0.0" }
+  # Sstvala (RVA22S64 mandatory) is not declared. Its text exempts ebreak/c.ebreak, so the K1 writing
+  # xtval = 0 on ebreak is allowed, but UDB requires REPORT_VA_IN_STVAL_ON_BREAKPOINT = true with it and
+  # that parameter covers only EBREAK. A UDB gap: the measured value stays and the extension is left out.
 
   # --- Virtual memory (DTS confirmed / behavioral inference) ---
   - { name: Sv39,    version: "= 1.0.0" }   # behavioral inference (Linux boot)

@@ -2,6 +2,9 @@
   "base": {
     "xlen": 64,
     "E": false,
+    // Sail 0.17.1 options (2026-12-16): values reproduce Sail 0.16 behaviour.
+    "misa": { "implemented": true, "has_non_standard_extensions": false },
+    "envcfg": { "menvcfg_legal_cbie": "CBIE_AllowFlushAndInval", "senvcfg_legal_cbie": "CBIE_AllowFlushAndInval", "henvcfg_legal_cbie": "CBIE_AllowFlushAndInval" },
     // Sail 0.15/0.16 (ACT act4 sync, 2026-10-22): HPM widths and the self-write increment keep
     // the Sail 0.14.1 behavior; mcountinhibit covers CY, IR and the writable HPM counters.
     "hpmcounter_width_bits": 40,  // U74 mhpmcounter3/4 are 40 bits (UDB HPM_COUNTER3/4_WIDTH)
@@ -63,6 +66,7 @@
       }
     },
     "mideleg": {
+      "read_only_one_bits": { "len": "xlen", "value": "0x0" },
       "delegatable_bits": {
         "len": "xlen",
         "value": "0x0000_0000_0000_0222"
@@ -90,6 +94,7 @@
       "reserved_exceptions": false
     },
     "reserved_behavior": {
+      "illegal_privilege": "IllegalPriv_Lowest",
       "amocas_odd_register": "AMOCAS_Fatal",
       "fcsr_rm": "Fcsr_RM_Fatal",
       "pmpcfg_write_only": "PMP_ClearPermissions",
@@ -306,6 +311,7 @@
     "hartid": 1,  // ACT payloads run on hart 1 (the board runner), so mhartid reads 1
     "cache_block_size_exp": 6,
     "reservation": {
+      "invalidate_on_xret": false,
       "reservation_set_size_exp": 6,  // naturally aligned 64-byte set (UDB LRSC_RESERVATION_STRATEGY; board SC at +8 succeeds)
       "require_exact_reservation_addr": false,
       "invalidate_on_same_hart_store": true
@@ -342,83 +348,35 @@
     // Sail 0.15/0.16 extension blocks (C: misa mutability; the others are not implemented or not tested).
     "C": { "mutable_misa": false },
     // Sdtrig not tested on this board; block from cvw-rv64gc (Sail 0.16 layout).
+    // Sail 0.17.1 (2026-12-16): per-trigger layout. Every trigger index supports every
+    // type, size, mode and access, as Sail 0.16 did.
     "Sdtrig": {
       "supported": false,
-      // `breakpoint_reentrancy` must be one of the below strings:
-      // . `Use_tcontrol`: use the `mte` and `mpte` bits in the `tcontrol` CSR (this also makes the `tcontrol` CSR available)
-      // . `Use_interrupt_enables`: use `mstatus.MIE` and the `SIE` bits in `sstatus` and `vsstatus`
-      // . `No_reentrancy_support`: no specific support for reentrancy
-      // Note: `Use_tcontrol` hardwires medeleg[3] to 0, which breaks the
-      // `sbreak` test in `riscv-tests`.
+      "num_triggers": 0,
       "breakpoint_reentrancy": "No_reentrancy_support",
-      "etrigger": {
-        "supported": false,
-        // A bit set to 1 in this value specifies that the
-        // corresponding exception is supported by the trigger.
-        // Triggers for reserved exceptions are not supported.  This
-        // value is ignored when `etrigger` is not supported.
-        "supported_exceptions": { "len": "xlen", "value": "0" }
+      "tcontrol": {
+        "supported": false
       },
-      "hcontext": { "supported": false },
-      // Triggers
-      "icount": {
-        "supported": false,
-        "count_hardwired_one": false,
-        // Whether a `tdata1` write to an `icount` trigger with
-        // `count`=1 also makes it pending when that write's instruction
-        // matches the trigger.
-        "self_write_sets_pending": false
+      "mcontext": {
+        "supported": false
       },
-      "itrigger": {
+      "hcontext": {
         "supported": false,
-        // A bit set to 1 in this value specifies that the
-        // corresponding interrupt is supported by the trigger.
-        // Triggers for reserved interrupts are not supported.  This
-        // value is ignored when `itrigger` is not supported.
-        "supported_interrupts": { "len": "xlen", "value": "0" }
+        "width": 14
       },
+      "scontext": {
+        "supported": false,
+        "width": 32
+      },
+      "triggers": [],
       "mcontrol6": {
-        "supported": false,
-        // If `mcontrol6` is supported, this value needs to be in the range
-        // 0 < `maskmax6` < XLEN.
-        "maskmax6": 63,
-        // Whether an address selection matches all the accessed addresses.
-        // If set to `false`, it matches only the lowest address.
-        "address_select_matches_all_addresses": true,
-        // Maximum length of a chain. This cannot exceed the number of
-        // triggers.  A value of 0 implies chains are not supported.
         "max_chain_length": 4
       },
       "textra": {
-        // Which context matches are supported. Writes of unsupported
-        // `mhselect` and `sselect` values are legalized to 0 (ignore).
-        "mhselect": {
-          // Values 1, 4 and 5, match on `mcontext`. Requires the
-          // `mcontext` CSR. Values 1 and 5 also require H.
-          "mcontext_match": false,
-          // Values 2 and 6, match on the VMID in `hgatp`. Requires H.
-          "vmid_match": false
-        },
-        "sselect": {
-          // Value 1, match on `scontext`. Requires S and the `scontext`
-          // CSR.
-          "scontext_match": false,
-          // Value 2, match on the ASID in `satp` or `vsatp`. Requires S.
-          "asid_match": true
-        },
-        // The number of implemented `mhvalue` and `svalue` bits. Bits
-        // above these are read only zero. At most 6 and 16 on RV32,
-        // 13 and 32 on RV64.
+        "supported": false,
         "mhvalue_len": 13,
         "svalue_len": 32
-      },
-      // CSRs
-      "mcontext": { "supported": false },
-      // The number of supported triggers.  This has to be
-      // non-negative, and greater than 0 if Sdtrig is supported.
-      // The model does not support more than 16 triggers.
-      "num_triggers": 0,
-      "scontext": { "supported": false }
+      }
     },
     "Smdbltrp": { "supported": false },
     "Ssdbltrp": { "supported": false },
@@ -482,6 +440,7 @@
       "supported": true
     },
     "H": {
+      "hedeleg_zero_writable": true,
       "mutable_misa": false,
       "implicit_vs_pte_access_sets_gstage_d": false,
       "transformed_instruction": {
@@ -829,11 +788,11 @@
         "supported": false
       },
       // Sail 0.16 per-bit masks; C and SE0 keep the former C_readonly_zero/SE0_readonly_zero.
-      "mstateen0": {"SE0": "CSRBit_Writable", "ENVCFG": "CSRBit_ReadOnlyZero", "CONTEXT": "CSRBit_ReadOnlyZero", "P1P13": "CSRBit_ReadOnlyZero", "SRMCFG": "CSRBit_ReadOnlyZero", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
+      "mstateen0": {"CSRIND": "CSRBit_ReadOnlyZero", "SE0": "CSRBit_Writable", "ENVCFG": "CSRBit_ReadOnlyZero", "CONTEXT": "CSRBit_ReadOnlyZero", "P1P13": "CSRBit_ReadOnlyZero", "SRMCFG": "CSRBit_ReadOnlyZero", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
       "mstateen1": {"SE1": "CSRBit_Writable"},
       "mstateen2": {"SE2": "CSRBit_Writable"},
       "mstateen3": {"SE3": "CSRBit_Writable"},
-      "hstateen0": {"ENVCFG": "CSRBit_ReadOnlyZero", "CONTEXT": "CSRBit_ReadOnlyZero", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
+      "hstateen0": {"CSRIND": "CSRBit_ReadOnlyZero", "ENVCFG": "CSRBit_ReadOnlyZero", "CONTEXT": "CSRBit_ReadOnlyZero", "FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"},
       "sstateen0": {"FCSR": "CSRBit_ReadOnlyZero", "C": "CSRBit_ReadOnlyZero"}
     },
     "Ssqosid": {
@@ -841,7 +800,14 @@
       "rcid_length": 12,
       "mcid_length": 12
     },
+    "Shlcofideleg": { "supported": false },
+    "Smcdeleg": { "supported": false },
+    "Ssccfg": { "supported": false },
+    "Smcsrind": { "supported": false, "miselectlen": 12 },
+    "Sscsrind": { "supported": false, "siselectlen": 12 },
     "Svpbmt": {
+      "nc_overrides": { "None": null },
+      "io_overrides": { "None": null },
       "supported": false
     },
     "Svvptc": {

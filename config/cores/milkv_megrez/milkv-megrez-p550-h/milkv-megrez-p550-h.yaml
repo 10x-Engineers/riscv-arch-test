@@ -182,6 +182,7 @@ params:
   # mconfigptr; 0 = no configuration structure. Sail (1.11) traps on mconfigptr.
   CONFIG_PTR_ADDRESS: 0
   MUTABLE_MISA_H: false                 # UNVERIFIED (other misa bits fixed)
+  HEDELEG_IAM_WRITABLE: true            # UNVERIFIED: Sail 0.16 behaviour (sail.json hedeleg_zero_writable)
   VSXLEN: [64]                          # RV64-only core; hstatus.VSXL WARL (TRM 3-31)
   VUXLEN: [64]                          # RV64-only core
   VS_MODE_ENDIANNESS: little

@@ -189,6 +189,15 @@ params:
   MSTATEEN_AIA_TYPE: rw
   MSTATEEN_IMSIC_TYPE: rw
   MSTATEEN_CONTEXT_TYPE: rw
+  # Required by the UDB Python package (2026-12-16); values as sail.json Stateen: SEn writable,
+  # C read-only 0 (sdtrig_probe v2 read 0xde00000000000000 from mstateen0/hstateen0).
+  MSTATEEN0_SE0_TYPE: rw
+  MSTATEEN1_SE1_TYPE: rw
+  MSTATEEN2_SE2_TYPE: rw
+  MSTATEEN3_SE3_TYPE: rw
+  MSTATEEN0_C_TYPE: read-only-0
+  HSTATEEN0_C_TYPE: read-only-0
+  SSTATEEN0_C_TYPE: read-only-0
   # Sdtrig, measured by sdtrig_probe v1-v3 (single-ELF #191, #192, #194; M-mode, misa.H set):
   # tselect stops at 3. Triggers 0-2: tinfo 0x40 (mcontrol6 only). Trigger 3: tinfo 0x38 (icount,
   # itrigger, etrigger). mcontrol6: match 0/1, size 0/1/2/3/5, action 0/2/3/4, NAPOT tdata2 keeps 7
@@ -237,11 +246,7 @@ params:
   SDTRIG_TEXTRA_MHSELECT_VMID_MATCH: true
   SDTRIG_TEXTRA_SSELECT_SCONTEXT_MATCH: true
   SDTRIG_TEXTRA_SSELECT_ASID_MATCH: true
-  # Sdtrig debug-mode fields (not reachable from ACT).
-  DCSR_MPRVEN_TYPE: rw
-  DCSR_STEPIE_TYPE: rw
-  DCSR_STOPCOUNT_TYPE: rw
-  DCSR_STOPTIME_TYPE: rw
+  # Sdtrig debug-mode DCSR_* fields removed (2026-12-16): the UDB Python package accepts them only with Sdext.
   # Zawrs params (upstream sail-RVA23S64 value, UNVERIFIED on the K3)
   ZAWRS_NTO_IS_NOP: false
   # CBO params
@@ -640,6 +645,7 @@ params:
   # hgatp Sv39x4 only (Sv48x4/Sv57x4 legalize to Bare), VMID 14 bits, hgeie writable 0xfe
   # (GEILEN 7), hcounteren writable 0x7ffff (CY, TM, IR, HPM3-18), hstatus.VSXL fixed 64.
   MUTABLE_MISA_H: true           # the probe sets misa.H; RVMODEL_BOOT does the same
+  HEDELEG_IAM_WRITABLE: true     # Sail 0.16 behaviour (sail.json hedeleg_zero_writable); not measured
   VMID_WIDTH: 14
   NUM_EXTERNAL_GUEST_INTERRUPTS: 7
   GSTAGE_MODE_BARE: true

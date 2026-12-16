@@ -264,3 +264,4 @@ Sv_sv39_canonical_Smode-00	\w+_cp_canonical_exec_[su]_test\d+_exec	[B] sepc non-
 Sv_sv39_canonical_Umode-00	\w+_cp_canonical_exec_[su]_test\d+_exec	[B] sepc non-canonical fetch made valid; confirmed k3-uart-weekly #23
 Sv_sv39_nleaf_pte_reserved_Smode-00	\w+_cp_PTE_rsv_nleaf_\w+	[B] non-leaf PTE reserved bit ignored; confirmed k3-uart-weekly #23
 Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_trig_num_3_code_ecs_priv1_raise_ecs	[B] etrigger fires inside the M handler (probe #249): ecall from S is handled in M (medeleg[9]=0); case from Sail trace, loops 2-4; confirmed k3-uart-weekly #23
+Sdtrig_S_etrigger_s-00	\w+_cp_etrigger_s_other_trig_num_3_code_ecs_priv1_raise_ill	[B] etrigger fires inside the M handler: the case disarms its ecall-from-S etrigger through a T-SBI ecall, which the K3 takes in M and fires on (Sail: tcontrol.mte=0, no fire); k3-uart-weekly #31

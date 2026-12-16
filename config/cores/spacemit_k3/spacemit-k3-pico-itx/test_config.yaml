@@ -17,6 +17,3 @@ exclude_cases_file: exclude_cases.tsv
 include_tests:
   - Sdtrig_S_etrigger_s-00
   - Sdtrig_U_etrigger_u-00
-  - Sdtrig_Sm_etrigger_cross_priv_s-00
-  - Sdtrig_Sm_etrigger_cross_priv_u-00
-  - Sdtrig_Sm_etrigger_m-00

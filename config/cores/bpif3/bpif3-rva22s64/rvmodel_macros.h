@@ -51,24 +51,49 @@ tohost:                                  \
     .global rvmodel_last_plic_claim;     \
 rvmodel_last_plic_claim:                 \
     .dword 0;                            \
+    .p2align 3;                          \
+    .global rvmodel_runner_mtvec;        \
+rvmodel_runner_mtvec:                    \
+    .dword 0;                            \
     .popsection
 
 #define STANDARD_SM_SUPPORTED
 
 ##### STARTUP #####
 
-//#define RVMODEL_BOOT
+// The runner's trap handler, saved before ACT installs its own: RVMODEL_HALT_PASS puts it back
+// and ecalls, so the test returns to the runner (batched execution, runner BOARD_BATCH; as on
+// VF2 and K3).
+#define RVMODEL_BOOT                                \
+    csrr T1, mtvec                                 ;\
+    la   T2, rvmodel_runner_mtvec                  ;\
+    SREG T1, 0(T2)
 
 //#define RVMODEL_BOOT_TO_MMODE
 
 ##### TERMINATION #####
 
-// Write 1 (HTIF PASS) to tohost, then spin in WFI.
-// The runner monitor (runner_monitor.c:620) checks: if (v == 1) → PASS.
+// Write 1 (HTIF PASS) to tohost. The runner monitor (runner_monitor.c) checks: if (v == 1) -> PASS.
+// Then, on the board, restore the runner's mtvec (saved by RVMODEL_BOOT) and ecall, so the runner
+// hart ends the case and may take the next ELF in the same boot (runner BOARD_BATCH). The test runs
+// on hart 0 here, as on Sail and Spike, so the saved mtvec tells them apart: only an address in
+// the runner's window (BOARD_FW_LOAD_ADDR 0x04000000 .. BOARD_FIXED_TOHOST_ADDR 0x04100000)
+// returns; Sail and Spike stop at the tohost write, and any other value spins in WFI as before.
+// Only RVMODEL_HALT_PASS returns: the failedtest_* paths reach RVMODEL_HALT_FAIL in the failing
+// mode (VF2 note, vf2-uart-weekly #23), so it keeps spinning and the runner resets the board.
 #define RVMODEL_HALT_PASS                              \
     la   a0, tohost                                   ;\
     li   a1, 1                                        ;\
     sd   a1, 0(a0)                                    ;\
+    fence rw, rw                                      ;\
+    la   t0, rvmodel_runner_mtvec                     ;\
+    ld   t0, 0(t0)                                    ;\
+    LOAD_ADDR32(t1, 0x04000000)                       ;\
+    bltu t0, t1, _rvmodel_halt_pass_loop              ;\
+    LOAD_ADDR32(t1, BOARD_FIXED_TOHOST_ADDR)          ;\
+    bgeu t0, t1, _rvmodel_halt_pass_loop              ;\
+    csrw mtvec, t0                                    ;\
+    ecall                                             ;\
     _rvmodel_halt_pass_loop:                          ;\
     wfi                                               ;\
     j    _rvmodel_halt_pass_loop

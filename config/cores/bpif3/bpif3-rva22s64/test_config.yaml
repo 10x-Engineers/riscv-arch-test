@@ -11,7 +11,7 @@ final_elf_discard_locals: true
 final_elf_signature_dump_bytes: 64
 # boards/main is the baseline: every selected test runs. Debug-loop branches add include_tests, exclude_tests
 # and exclude_cases_file.
-# act-board-campaign loop: BPIF3-run-2026-12-22 loop11: 36 tests, 610 case exclusions (groups AUTO, approved by auto loop (admin))
+# act-board-campaign loop: BPIF3-run-2026-12-22 loop12: 36 tests, 646 case exclusions (groups AUTO, approved by auto loop (admin))
 exclude_cases_file: exclude_cases.tsv
 include_tests:
   - ExceptionsZve32x_rv64-vle16ff.v-00

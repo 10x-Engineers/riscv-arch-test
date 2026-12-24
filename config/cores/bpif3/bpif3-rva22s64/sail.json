@@ -106,7 +106,7 @@
       "fs_legal_states": "ExtContext_FourState",
       "vs_legal_states": "ExtContext_FourState"
     },
-    "privileged_isa_version": "Privileged_ISA_1_13"
+    "privileged_isa_version": "Privileged_ISA_1_12"
   },
   "memory": {
     "invalid_physical_address": {

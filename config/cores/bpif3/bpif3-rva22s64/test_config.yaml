@@ -11,7 +11,7 @@ final_elf_discard_locals: true
 final_elf_signature_dump_bytes: 64
 # boards/main is the baseline: every selected test runs. Debug-loop branches add include_tests, exclude_tests
 # and exclude_cases_file.
-# act-board-campaign loop: BPIF3-run-2026-12-22 loop5: 69 tests, 372 case exclusions (groups AUTO, approved by auto loop (admin))
+# act-board-campaign loop: BPIF3-run-2026-12-22 loop6: 43 tests, 415 case exclusions (groups AUTO, approved by auto loop (admin))
 exclude_cases_file: exclude_cases.tsv
 include_tests:
   - ExceptionsZve32x_rv64-vle16ff.v-00
@@ -38,40 +38,14 @@ include_tests:
   - ExceptionsZve32x_rv64-vlseg8e16ff.v-00
   - ExceptionsZve32x_rv64-vlseg8e32ff.v-00
   - ExceptionsZve32x_rv64-vlseg8e8ff.v-00
-  - ExceptionsZve64x_rv64-vle16ff.v-00
-  - ExceptionsZve64x_rv64-vle32ff.v-00
   - ExceptionsZve64x_rv64-vle64ff.v-00
-  - ExceptionsZve64x_rv64-vle8ff.v-00
-  - ExceptionsZve64x_rv64-vlseg2e16ff.v-00
-  - ExceptionsZve64x_rv64-vlseg2e32ff.v-00
   - ExceptionsZve64x_rv64-vlseg2e64ff.v-00
-  - ExceptionsZve64x_rv64-vlseg2e8ff.v-00
-  - ExceptionsZve64x_rv64-vlseg3e16ff.v-00
-  - ExceptionsZve64x_rv64-vlseg3e32ff.v-00
   - ExceptionsZve64x_rv64-vlseg3e64ff.v-00
-  - ExceptionsZve64x_rv64-vlseg3e8ff.v-00
-  - ExceptionsZve64x_rv64-vlseg4e16ff.v-00
-  - ExceptionsZve64x_rv64-vlseg4e32ff.v-00
   - ExceptionsZve64x_rv64-vlseg4e64ff.v-00
-  - ExceptionsZve64x_rv64-vlseg4e8ff.v-00
-  - ExceptionsZve64x_rv64-vlseg5e16ff.v-00
-  - ExceptionsZve64x_rv64-vlseg5e32ff.v-00
   - ExceptionsZve64x_rv64-vlseg5e64ff.v-00
-  - ExceptionsZve64x_rv64-vlseg5e8ff.v-00
-  - ExceptionsZve64x_rv64-vlseg6e16ff.v-00
-  - ExceptionsZve64x_rv64-vlseg6e32ff.v-00
   - ExceptionsZve64x_rv64-vlseg6e64ff.v-00
-  - ExceptionsZve64x_rv64-vlseg6e8ff.v-00
-  - ExceptionsZve64x_rv64-vlseg7e16ff.v-00
-  - ExceptionsZve64x_rv64-vlseg7e32ff.v-00
   - ExceptionsZve64x_rv64-vlseg7e64ff.v-00
-  - ExceptionsZve64x_rv64-vlseg7e8ff.v-00
-  - ExceptionsZve64x_rv64-vlseg8e16ff.v-00
-  - ExceptionsZve64x_rv64-vlseg8e32ff.v-00
   - ExceptionsZve64x_rv64-vlseg8e64ff.v-00
-  - ExceptionsZve64x_rv64-vlseg8e8ff.v-00
-  - Interrupts_Sm_priority_mideleg_S-00
-  - Interrupts_Sm_priority_mideleg_U-00
   - Interrupts_Sm_priority_mip_M-00
   - Interrupts_Sm_priority_mip_S-00
   - Interrupts_Sm_priority_mip_U-00

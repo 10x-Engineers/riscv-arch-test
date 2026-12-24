@@ -11,3 +11,21 @@ final_elf_discard_locals: true
 final_elf_signature_dump_bytes: 64
 # boards/main is the baseline: every selected test runs. Debug-loop branches add include_tests, exclude_tests
 # and exclude_cases_file (exclude_cases.tsv is kept here for them; it is not read on this branch).
+# act-board-campaign loop: VF2-run-2026-12-24 loop1: 15 tests, 15 case exclusions (groups G01, G02, G03, G04, G05, G06, G07, approved by auto loop (admin))
+exclude_cases_file: exclude_cases.tsv
+include_tests:
+  - S_Zicntr-00
+  - Sm_Zicntr-00
+  - Sm_mcsr_cntr-00
+  - Sm_xret-00
+  - Sv_ExceptionsSm_sv39_exceptions_mprv_S_Mmode-00
+  - Sv_ExceptionsSm_sv39_exceptions_mprv_U_Mmode-00
+  - Sv_ExceptionsZaamoSm_sv39_exceptions_Zaamo_mprv_S_Mmode-00
+  - Sv_ExceptionsZaamo_sv39_exceptions_Zaamo_Smode-00
+  - Sv_ExceptionsZaamo_sv39_exceptions_Zaamo_Umode-00
+  - Sv_ExceptionsZalrscSm_sv39_exceptions_Zalrsc_mprv_S_Mmode-00
+  - Sv_ExceptionsZalrsc_sv39_exceptions_Zalrsc_Smode-00
+  - Sv_ExceptionsZalrsc_sv39_exceptions_Zalrsc_Umode-00
+  - Sv_Exceptions_sv39_exceptions_Smode-00
+  - Sv_Exceptions_sv39_exceptions_Umode-00
+  - U_Zicntr-00
